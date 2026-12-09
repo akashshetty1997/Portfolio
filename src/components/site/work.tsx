@@ -1,0 +1,110 @@
+import type { Project, Video } from '@/lib/content';
+import { Img, ext } from './img';
+
+const PHONES = [
+  { cls: 'a', depth: '.7' },
+  { cls: 'b', depth: '.25' },
+  { cls: 'c', depth: '1' },
+];
+
+export function VideoChip({ video }: { video: Video }) {
+  const tall = video.aspect === '9/16';
+  return (
+    <button className={tall ? 'vid' : 'vid h'} type="button" data-video={video.src} data-aspect={video.aspect} data-caption={video.caption}>
+      <span className="vt">
+        {video.thumbnail && <Img src={video.thumbnail} />}
+        <i aria-hidden="true">▶</i>
+      </span>
+      <span><b>Watch the demo</b><small>{tall ? 'Product demo · vertical video' : 'Product demo · video'}</small></span>
+    </button>
+  );
+}
+
+function Links({ links }: { links: Project['links'] }) {
+  const { website, appStore, googlePlay, repo } = links;
+  if (!appStore && !googlePlay) {
+    if (website) return <a className="btn" href={website} {...ext}>See the product <span aria-hidden="true">→</span></a>;
+    if (repo) return <a className="btn" href={repo} {...ext}>Repository <span aria-hidden="true">↗</span></a>;
+    return null;
+  }
+  return (
+    <div className="stores">
+      {appStore && <a className="btn" href={appStore} {...ext}>App Store <span aria-hidden="true">↗</span></a>}
+      {googlePlay && <a className={appStore ? 'btn ghost' : 'btn'} href={googlePlay} {...ext}>Google Play <span aria-hidden="true">↗</span></a>}
+      {website && <a className="ul" href={website} {...ext}>Website ↗</a>}
+      {repo && <a className="ul" href={repo} {...ext}>Repository ↗</a>}
+    </div>
+  );
+}
+
+function Feature({ p, index, line }: { p: Project; index: number; line: string }) {
+  const role = p.role && (p.current ? `${p.role}, current` : p.role);
+  const cls = ['feat', index % 2 ? 'rev' : '', index === 0 ? 'first' : ''].filter(Boolean).join(' ');
+  return (
+    <article className={cls} id={p.slug} data-p={p.slug} aria-labelledby={`${p.slug}-h`}>
+      <div>
+        {(p.status || role) && (
+          <p className="meta">
+            {p.status && <span className="live"><i></i>{p.status}</span>}
+            {p.status && role && <span>·</span>}
+            {role && <span>{role}</span>}
+          </p>
+        )}
+        <h3 id={`${p.slug}-h`} className="d">{p.title}</h3>
+        <p className="lead">{p.oneLiner}</p>
+        {p.facts.length > 0 && (
+          <ul className="facts">
+            {p.facts.map((f) => <li key={f.label}><b>{f.value}</b><span>{f.label}</span></li>)}
+          </ul>
+        )}
+        <Links links={p.links} />
+        {p.video && <VideoChip video={p.video} />}
+      </div>
+      <div className="stage">
+        {p.stage === 'ring' && p.logo && <img className="bigring" src={p.logo} alt="" aria-hidden="true" />}
+        <div className="phones">
+          {p.screens.map((s, i) => (
+            <div key={s.src} className={`ph ${PHONES[i].cls}`} data-depth={PHONES[i].depth}><Img src={s.src} alt={s.alt} /></div>
+          ))}
+        </div>
+        {p.screensNote && <span className="note">{p.screensNote}</span>}
+        {index === 0 && <span className="land l-work" data-pose="point" data-face="left" data-bub="left" data-say={line}></span>}
+      </div>
+    </article>
+  );
+}
+
+function Row({ p }: { p: Project }) {
+  const href = p.links.website ?? p.links.repo ?? p.links.appStore ?? p.links.googlePlay;
+  const inner = (
+    <>
+      <span className="mini app" data-p={p.slug}><span className="lg">{p.logo && <Img src={p.logo} />}</span></span>
+      <span><h3 className="d">{p.title}</h3>{p.oneLiner && <span className="mut">{p.oneLiner}</span>}</span>
+      <span className="go" aria-hidden="true">→</span>
+    </>
+  );
+  return href ? <a className="row" id={p.slug} href={href} {...ext}>{inner}</a> : <div className="row" id={p.slug}>{inner}</div>;
+}
+
+export function Work({ featured, also, line }: { featured: Project[]; also: Project[]; line: string }) {
+  const blocks = featured.filter((p) => p.screens.length > 0);
+  const rows = featured.filter((p) => p.screens.length === 0);
+  const extra = also.flatMap((p) => {
+    const href = p.links.website ?? p.links.repo ?? p.links.appStore ?? p.links.googlePlay;
+    return href ? [{ title: p.title, href }] : [];
+  });
+  return (
+    <section id="work" aria-labelledby="work-h">
+      <p className="eyebrow">Selected work</p>
+      <h2 id="work-h" className="d">Things I’ve built.</h2>
+      {blocks.map((p, i) => <Feature key={p.slug} p={p} index={i} line={line} />)}
+      {rows.length > 0 && <div className="rows">{rows.map((p) => <Row key={p.slug} p={p} />)}</div>}
+      {extra.length > 0 && (
+        <p className="more">
+          <b>Also</b>
+          {extra.map((e) => <a key={e.href} className="ul" href={e.href} {...ext}>{e.title}</a>)}
+        </p>
+      )}
+    </section>
+  );
+}

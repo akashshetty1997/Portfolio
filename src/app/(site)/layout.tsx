@@ -1,137 +1,41 @@
-// src/app/layout.tsx
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/providers/theme-provider";
-import { SoundProvider } from "@/components/providers/sound-provider";
-import { LoadingBar } from "@/components/effects/loading-bar";
-import { CustomCursor } from "@/components/effects/custom-cursor";
-import { Toaster } from "sonner";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { Instrument_Sans } from 'next/font/google';
+import { Symbols } from '@/components/site/symbols';
+import { getSite } from '@/lib/content';
+import '@/styles/site.css';
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-  fallback: ["system-ui", "arial"],
+// No Arial-metric fallback: Instrument Sans lacks →, and the prototype draws it from system-ui.
+const font = Instrument_Sans({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-instrument',
+  display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['system-ui', 'sans-serif'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
+// Runs before paint: js/lite/fine/no-guide classes decide motion and the guide without a flash.
+const headScript = `(()=>{const n=navigator,h=document.documentElement,g=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,f=g('lite');
+const weak=(n.hardwareConcurrency||8)<4||(n.deviceMemory||8)<4||!!(n.connection&&n.connection.saveData);
+h.classList.add('js');h.classList.toggle('lite',f?f==='1':rm||weak);
+h.classList.toggle('fine',matchMedia('(pointer: fine)').matches&&!rm);
+if(g('guide')==='off')h.classList.add('no-guide');})();`;
 
-export const metadata: Metadata = {
-  title: "Akash Shetty | Full Stack Developer",
-  description: "Full Stack Developer pursuing MS in Computer Science at Northeastern University with 5+ years of experience. Building cool stuff with hot technologies.",
-  keywords: [
-    "Akash Shetty",
-    "Full Stack Developer",
-    "Software Engineer",
-    "Northeastern University",
-    "Boston",
-    "Flutter",
-    "React",
-    "Vue.js",
-    "FastAPI",
-    "Python",
-    "JavaScript",
-    "TypeScript",
-    "Portfolio"
-  ],
-  authors: [{ name: "Akash Shetty" }],
-  creator: "Akash Shetty",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://akashshetty.com",
-    title: "Akash Shetty | Full Stack Developer",
-    description: "Building cool stuff with hot technologies",
-    siteName: "Akash Shetty Portfolio",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Akash Shetty - Full Stack Developer"
-      }
-    ]
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Akash Shetty | Full Stack Developer",
-    description: "Building cool stuff with hot technologies",
-    images: ["/og-image.png"]
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1
-    }
-  },
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png"
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSite();
+  return { title: seo.title, description: seo.description };
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={font.variable} suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  const theme = localStorage.getItem('theme') || 'dark';
-                  if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
-                  }
-                } catch (e) {
-                  document.documentElement.classList.add('dark');
-                }
-              })();
-            `,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
-      <body
-        className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen`}
-      >
-        <ThemeProvider>
-          <SoundProvider>
-            <LoadingBar />
-            <CustomCursor />
-            {children}
-            <Toaster
-              position="bottom-right"
-              toastOptions={{
-                style: {
-                  background: "hsl(var(--card))",
-                  color: "hsl(var(--card-foreground))",
-                  border: "1px solid hsl(var(--border))"
-                },
-                className: "font-sans",
-              }}
-              richColors
-              expand={false}
-              duration={4000}
-            />
-          </SoundProvider>
-        </ThemeProvider>
+      <body>
+        <Symbols />
+        {children}
       </body>
     </html>
   );

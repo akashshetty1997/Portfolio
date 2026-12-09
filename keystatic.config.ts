@@ -181,7 +181,7 @@ export default config({
           defaultValue: 'personal',
         }),
         role: fields.text({ label: 'Role (optional)' }),
-        current: fields.checkbox({ label: 'Current' }),
+        current: fields.checkbox({ label: 'Current role (adds “, current” after the role)' }),
         status: fields.text({ label: 'Status (e.g. Live on Google Play)', ...max(30) }),
         oneLiner: fields.text({ label: 'One-liner (required when featured)', ...max(90) }),
         facts: fields.array(fields.object({ value: fields.text({ label: 'Value', ...max(8) }), label: fields.text({ label: 'Label', ...max(24) }) }), {
@@ -201,7 +201,6 @@ export default config({
           ],
           defaultValue: 'ring',
         }),
-        brandColor: fields.text({ label: 'Brand colour (hex, for the brand backdrop)' }),
         screens: fields.array(
           fields.object({ image: fields.image({ label: 'Screenshot', ...media('projects') }), alt: fields.text({ label: 'Alt text', validation: { isRequired: true } }) }),
           { label: 'Screens', itemLabel: (p) => p.fields.alt.value, validation: { length: { max: 3 } } },

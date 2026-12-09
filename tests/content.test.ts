@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { contentAt, latestPosts, readingTime } from '../src/lib/content.ts';
+import { contentAt, imageSize, latestPosts, readingTime } from '../src/lib/content.ts';
 
 const ok = contentAt(new URL('./fixtures/ok', import.meta.url).pathname);
 const tooMany = contentAt(new URL('./fixtures/too-many-featured', import.meta.url).pathname);
@@ -107,6 +107,15 @@ test('real content: every referenced media file exists', async () => {
 
 test('projects: a featured project without a one-liner throws', async () => {
   await assert.rejects(contentAt(new URL('./fixtures/featured-no-oneliner', import.meta.url).pathname).getProjects(), /one-liner/);
+});
+
+test('imageSize: reads webp, png and svg dimensions from media files', () => {
+  const at = new URL('..', import.meta.url).pathname;
+  assert.deepEqual(imageSize('/media/projects/fitlens-ai/screen-1.webp', at), { width: 660, height: 1434 });
+  assert.deepEqual(imageSize('/media/projects/no-bad-days-club/screen-1.webp', at), { width: 660, height: 1428 });
+  assert.deepEqual(imageSize('/media/projects/open-food-facts/logo.png', at), { width: 389, height: 129 });
+  assert.deepEqual(imageSize('/media/projects/fitlens-ai/logo.svg', at), { width: 256, height: 256 });
+  assert.deepEqual(imageSize('/media/site/about/portrait.webp', at), { width: 640, height: 800 });
 });
 
 test('site and mascot load', async () => {

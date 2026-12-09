@@ -1,7 +1,7 @@
 // The only module that reads Keystatic content. Drafts and hidden entries are dropped here,
 // so nothing downstream (pages, sitemap, feed, media) can expose them.
 import { createReader } from '@keystatic/core/reader';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import config from '../../keystatic.config.ts';
 
@@ -24,7 +24,6 @@ export type Project = {
   order: number;
   logo: string | null;
   stage: 'ring' | 'brand';
-  brandColor: string;
   screens: { src: string; alt: string }[];
   screensNote: string;
   links: { website: string | null; appStore: string | null; googlePlay: string | null; repo: string | null };
@@ -72,6 +71,33 @@ export function readingTime(text: string): number {
 
 export function latestPosts(posts: Post[], n = 3): Post[] {
   return posts.slice(0, n);
+}
+
+// Intrinsic size of a /media/... image, so <img> gets width/height and the layout never shifts.
+export function imageSize(src: string, root = process.cwd()): { width: number; height: number } {
+  const b = readFileSync(join(root, 'content', src));
+  const ascii = (at: number, n: number) => b.toString('latin1', at, at + n);
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
+    const chunk = ascii(12, 4);
+    if (chunk === 'VP8 ') return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') {
+      const bits = b.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    if (chunk === 'VP8X') return { width: b.readUIntLE(24, 3) + 1, height: b.readUIntLE(27, 3) + 1 };
+  }
+  if (b.readUInt32BE(0) === 0x89504e47) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i < b.length; ) {
+      const marker = b[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { width: b.readUInt16BE(i + 7), height: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  const svg = ascii(0, 2048);
+  const vb = svg.match(/viewBox="[\d.\s-]*?\s([\d.]+)\s+([\d.]+)"/);
+  if (vb) return { width: Number(vb[1]), height: Number(vb[2]) };
+  throw new Error(`content: cannot read the size of ${src}`);
 }
 
 function textOf(node: Body): string {
@@ -140,7 +166,6 @@ export function contentAt(root: string) {
         order: e.order ?? 0,
         logo: e.logo,
         stage: e.stage,
-        brandColor: e.brandColor,
         screens: e.screens.filter((s) => s.image).map((s) => ({ src: s.image as string, alt: s.alt })),
         screensNote: e.screensNote,
         links: { ...e.links },

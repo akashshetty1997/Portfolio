@@ -1,0 +1,12 @@
+org: "Manipal University"
+title: "Bachelor of Computer Applications"
+start: "Oct 2021"
+end: "Dec 2024"
+highlights:
+  - "Data Structures and Algorithms"
+  - "Operating Systems"
+  - "Database Management"
+  - "Software Engineering"
+onPath: false
+pathLabel: "Manipal"
+order: 1

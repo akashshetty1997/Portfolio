@@ -1,0 +1,21 @@
+greeting: "Hi, I’m Ember."
+intro: "Akash’s guide. Where to?"
+prompt: Want the tour?
+tour:
+  - label: Who is Akash?
+    target: '#about'
+  - label: What has he built?
+    target: '#work'
+  - label: What is he working on now?
+    target: '#fitlens-ai'
+  - label: How can I reach him?
+    target: '#contact'
+lines:
+  hero: ''
+  work: See it in action?
+  openSource: His open-source fixes live here.
+  about: "That’s him. I’m the fluffy one."
+  writing: "Shh… I’m reading."
+  contact: Go on, say hi!
+facts:
+  - You found my secret spin!

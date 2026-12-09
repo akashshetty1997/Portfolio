@@ -1,0 +1,37 @@
+name: Akash Shetty
+role: Software engineer and product builder.
+location: Boston, MA
+availability:
+  open: true
+  label: "Open to new-grad SWE roles · May 2027"
+email: shridharshetty.a@northeastern.edu
+resume: /media/site/resume.pdf
+socials:
+  - label: LinkedIn
+    url: https://linkedin.com/in/akashshetty1997
+  - label: GitHub
+    url: https://github.com/akashshetty1997
+about:
+  heading: Bangalore to Boston.
+  lead: Four years at startups, an Amazon internship, and an MS at Northeastern. Now building FitLens AI.
+  portrait: /media/site/portrait.webp
+  portraitAlt: Portrait of Akash Shetty
+  details:
+    - title: "SDE intern · Amazon Search"
+      when: Summer 2026
+    - title: Production engineering at startups
+      when: "Byte Academy, SoftXways, Goodpass · Dec 2019 to Aug 2024"
+    - title: "MS Computer Science · Northeastern University"
+      when: Graduating May 2027
+    - title: "Founder · FitLens AI"
+      when: Now
+seo:
+  title: "Akash Shetty · Software engineer and product builder"
+  description: Software engineer and product builder in Boston. Founder of FitLens AI, MS Computer Science at Northeastern, open to new-grad SWE roles from May 2027.
+sections:
+  work: true
+  openSource: true
+  about: true
+  writing: true
+  guide: true
+allowAiTraining: false

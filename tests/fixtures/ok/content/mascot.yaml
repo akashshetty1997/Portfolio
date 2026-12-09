@@ -1,0 +1,15 @@
+greeting: Hi
+intro: Where to?
+prompt: Want the tour?
+tour:
+  - label: About
+    target: '#about'
+lines:
+  hero: ''
+  work: See it?
+  openSource: ''
+  about: ''
+  writing: ''
+  contact: Bye
+facts:
+  - Secret!

@@ -1,0 +1,11 @@
+org: "SoftXways ApS"
+title: "Software Engineer"
+start: "Jun 2021"
+end: "Feb 2024"
+highlights:
+  - "Led design of a reusable React component library with Java/Spring Boot backend integration, mentoring 8 engineers and accelerating feature delivery by 40% across 5+ production apps."
+  - "Accelerated application load times by 20% for 10,000+ daily users by diagnosing bottlenecks through Java profiling and implementing JavaScript code-splitting with PostgreSQL query optimization."
+  - "Initiated CI/CD pipeline automation using Docker, Kubernetes, and Jenkins with automated testing, catching 70% more bugs pre-production and reducing deployment time from 2 weeks to 2 days."
+onPath: true
+pathLabel: "SoftXways"
+order: 3

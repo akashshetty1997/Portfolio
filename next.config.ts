@@ -4,6 +4,8 @@ const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
+  // A stray lockfile in the home folder otherwise becomes the inferred workspace root.
+  turbopack: { root: process.cwd() },
   async headers() {
     return [
       {

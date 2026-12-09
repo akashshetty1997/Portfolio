@@ -29,7 +29,8 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1440, 'height': 900})
     ctx.add_init_script(COUNT_AUDIO)
     pg = ctx.new_page(); errors = []
-    pg.on('console', lambda m: m.type == 'error' and errors.append(m.text[:160]))
+    # Third-party embed noise (e.g. YouTube's compute-pressure probe) is not our error.
+    pg.on('console', lambda m: m.type == 'error' and 'youtube' not in m.location.get('url', '') and errors.append(f"{m.text[:120]} @ {m.location.get('url', '')[:60]}"))
     pg.on('pageerror', lambda e: errors.append(str(e)[:160]))
     pg.goto(base, wait_until='networkidle'); pg.wait_for_timeout(2000)
 

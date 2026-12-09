@@ -3,13 +3,14 @@ import { Img, ext } from './img';
 
 const since = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export function OpenSource({ projects, line }: { projects: Project[]; line: string }) {
+export function OpenSource({ projects, line, heading = 'h2' }: { projects: Project[]; line?: string; heading?: 'h1' | 'h2' }) {
+  const Title = heading;
   return (
     <section id="oss" className="os" aria-labelledby="oss-h">
       <p className="eyebrow">Giving back</p>
-      <h2 id="oss-h" className="d sm">Open-source contributions.</h2>
+      <Title id="oss-h" className="d sm">Open-source contributions.</Title>
       <div className="oslist">
-        <span className="land l-oss" data-pose="point" data-face="left" data-bub="left" data-say={line}></span>
+        {line !== undefined && <span className="land l-oss" data-pose="point" data-face="left" data-bub="left" data-say={line}></span>}
         {projects.map((p) => {
           const name = p.organisation || p.title;
           const logo = p.logo && <Img src={p.logo} alt={name} />;

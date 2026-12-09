@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Instrument_Sans } from 'next/font/google';
 import { Symbols } from '@/components/site/symbols';
 import { getSite } from '@/lib/content';
+import { ogImage, SITE_URL } from '@/lib/seo';
 import '@/styles/site.css';
 
 // No Arial-metric fallback: Instrument Sans lacks →, and the prototype draws it from system-ui.
@@ -22,9 +23,20 @@ h.classList.add('js');h.classList.toggle('lite',f?f==='1':rm||weak);
 h.classList.toggle('fine',matchMedia('(pointer: fine)').matches&&!rm);
 if(g('guide')==='off')h.classList.add('no-guide');})();`;
 
+// Pages set their own canonical; a layout canonical would leak to every subpage.
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo } = await getSite();
-  return { title: seo.title, description: seo.description };
+  const site = await getSite();
+  const { seo, name } = site;
+  const bing = process.env.BING_SITE_VERIFICATION;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: seo.title, template: `%s · ${name}` },
+    description: seo.description,
+    authors: [{ name, url: SITE_URL }],
+    openGraph: { type: 'website', siteName: name, title: seo.title, description: seo.description, images: [ogImage(site)] },
+    twitter: { card: 'summary_large_image' },
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION, ...(bing && { other: { 'msvalidate.01': bing } }) },
+  };
 }
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {

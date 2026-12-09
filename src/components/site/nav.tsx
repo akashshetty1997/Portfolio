@@ -1,17 +1,19 @@
 import { Head } from './symbols';
 import { ext } from './img';
 
-export function Nav({ name, work, about, blog }: { name: string; work: boolean; about: boolean; blog: boolean }) {
+// On pages other than home, section links point back to the home page.
+export function Nav({ name, work, about, blog, home = true }: { name: string; work: boolean; about: boolean; blog: boolean; home?: boolean }) {
+  const at = home ? '' : '/';
   return (
     <header className="nav">
-      <a className="brand" href="#top" aria-label={`${name}, home`}>
+      <a className="brand" href={home ? '#top' : '/'} aria-label={`${name}, home`}>
         <Head />
         {name}
       </a>
       <nav aria-label="Primary">
         <ul>
-          {work && <li className="hm"><a href="#work">Work</a></li>}
-          {about && <li className="hm"><a href="#about">About</a></li>}
+          {work && <li className="hm"><a href={`${at}#work`}>Work</a></li>}
+          {about && <li className="hm"><a href={`${at}#about`}>About</a></li>}
           {blog && <li><a href="/blog">Blog</a></li>}
           <li><a href="/resume" {...ext}>Résumé ↗</a></li>
           <li className="sndw">

@@ -7,10 +7,21 @@ import { OpenSource } from '@/components/site/open-source';
 import { Work } from '@/components/site/work';
 import { Writing } from '@/components/site/writing';
 import { Playground } from '@/components/site/playground';
-import { careerPath, getMascot, getPosts, getProjects, getSite, latestPosts } from '@/lib/content';
+import type { Metadata } from 'next';
+import { JsonLd } from '@/components/site/json-ld';
+import { careerPath, getEducation, getMascot, getPosts, getProjects, getSite, getSkills, latestPosts } from '@/lib/content';
+import { hasBlog, jsonLd } from '@/lib/seo';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [site, posts] = await Promise.all([getSite(), getPosts()]);
+  const feed = hasBlog(site, posts) && { types: { 'application/rss+xml': '/blog/feed.xml' } };
+  return { alternates: { canonical: '/', ...feed } };
+}
 
 export default async function Home() {
-  const [site, mascot, projects, posts, path] = await Promise.all([getSite(), getMascot(), getProjects(), getPosts(), careerPath()]);
+  const [site, mascot, projects, posts, path, education, skills] = await Promise.all([
+    getSite(), getMascot(), getProjects(), getPosts(), careerPath(), getEducation(), getSkills(),
+  ]);
   const on = site.sections;
   const featured = projects.filter((p) => p.featured);
   const also = projects.filter((p) => !p.featured && p.kind !== 'open-source');
@@ -20,6 +31,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={jsonLd.profilePage(site, education, skills)} />
       <div className="wrap">
         <Nav name={site.name} work={on.work} about={on.about} blog={writing.length > 0} />
         <main id="top">

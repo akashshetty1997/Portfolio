@@ -61,6 +61,8 @@ export type Role = {
   order: number;
 };
 
+// Where content/ lives; CONTENT_ROOT lets e2e checks build the site from test fixtures.
+export const CONTENT_ROOT = process.env.CONTENT_ROOT ?? process.cwd();
 const MAX_FEATURED = 3;
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
@@ -69,12 +71,15 @@ export function readingTime(text: string): number {
   return Math.max(1, Math.round(words / 220));
 }
 
+// Projects with something to say get a /work page; link-only entries would be thin pages.
+export const hasPage = (p: Project) => Boolean(p.oneLiner || p.summary || p.body.children?.length);
+
 export function latestPosts(posts: Post[], n = 3): Post[] {
   return posts.slice(0, n);
 }
 
 // Intrinsic size of a /media/... image, so <img> gets width/height and the layout never shifts.
-export function imageSize(src: string, root = process.cwd()): { width: number; height: number } {
+export function imageSize(src: string, root = CONTENT_ROOT): { width: number; height: number } {
   const b = readFileSync(join(root, 'content', src));
   const ascii = (at: number, n: number) => b.toString('latin1', at, at + n);
   if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
@@ -235,4 +240,4 @@ export function contentAt(root: string) {
 }
 
 export const { getSite, getMascot, getSkills, getExperience, getEducation, careerPath, getProjects, getPosts, getPost, publishedMedia } =
-  contentAt(process.cwd());
+  contentAt(CONTENT_ROOT);

@@ -7,7 +7,7 @@ const PHONES = [
   { cls: 'c', depth: '1' },
 ];
 
-export function VideoChip({ video }: { video: Video }) {
+export function VideoChip({ video, title = 'Watch the demo', sub }: { video: Video; title?: string; sub?: string }) {
   const tall = video.aspect === '9/16';
   return (
     <button className={tall ? 'vid' : 'vid h'} type="button" data-video={video.src} data-aspect={video.aspect} data-caption={video.caption}>
@@ -15,7 +15,7 @@ export function VideoChip({ video }: { video: Video }) {
         {video.thumbnail && <Img src={video.thumbnail} />}
         <i aria-hidden="true">▶</i>
       </span>
-      <span><b>Watch the demo</b><small>{tall ? 'Product demo · vertical video' : 'Product demo · video'}</small></span>
+      <span><b>{title}</b><small>{sub ?? (tall ? 'Product demo · vertical video' : 'Product demo · video')}</small></span>
     </button>
   );
 }
@@ -37,7 +37,8 @@ function Links({ links }: { links: Project['links'] }) {
   );
 }
 
-function Feature({ p, index, line }: { p: Project; index: number; line: string }) {
+export function Feature({ p, index, line, heading = 'h3' }: { p: Project; index: number; line?: string; heading?: 'h1' | 'h3' }) {
+  const Title = heading;
   const role = p.role && (p.current ? `${p.role}, current` : p.role);
   const cls = ['feat', index % 2 ? 'rev' : '', index === 0 ? 'first' : ''].filter(Boolean).join(' ');
   return (
@@ -50,7 +51,7 @@ function Feature({ p, index, line }: { p: Project; index: number; line: string }
             {role && <span>{role}</span>}
           </p>
         )}
-        <h3 id={`${p.slug}-h`} className="d">{p.title}</h3>
+        <Title id={`${p.slug}-h`} className="d">{p.title}</Title>
         <p className="lead">{p.oneLiner}</p>
         {p.facts.length > 0 && (
           <ul className="facts">
@@ -68,7 +69,7 @@ function Feature({ p, index, line }: { p: Project; index: number; line: string }
           ))}
         </div>
         {p.screensNote && <span className="note">{p.screensNote}</span>}
-        {index === 0 && <span className="land l-work" data-pose="point" data-face="left" data-bub="left" data-say={line}></span>}
+        {index === 0 && line !== undefined && <span className="land l-work" data-pose="point" data-face="left" data-bub="left" data-say={line}></span>}
       </div>
     </article>
   );

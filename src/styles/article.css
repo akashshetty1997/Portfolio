@@ -1,0 +1,37 @@
+/* Subpages: article, blog index, project page. Tokens come from site.css. */
+.article,.work-page{padding-top:clamp(120px,14vw,180px)}
+.article>header,.prose,.article .tags,.after{max-width:760px;margin-left:auto;margin-right:auto} /* ≈63ch at 18px; one column so header and body share an edge */
+.article .pm{flex-direction:row;gap:12px;margin-bottom:18px}
+.article h1.d{font-size:clamp(44px,6.4vw,88px);margin:0 0 22px;text-wrap:balance}
+.article p.lead{font-size:clamp(19px,1.6vw,22px);color:#3F3B35;margin:0;text-wrap:pretty}
+.article .cover{display:block;width:100%;max-width:900px;height:auto;margin:clamp(36px,5vw,64px) auto 0;border-radius:18px}
+
+.prose{margin-top:clamp(36px,5vw,56px);font-size:18px;line-height:1.7;color:#2A2723}
+.prose>*{margin:0 0 1.15em}
+.prose h2,.prose h3{font-family:var(--dsp);color:var(--ink);letter-spacing:-.02em;line-height:1.15;margin:1.9em 0 .6em}
+.prose h2{font-size:clamp(26px,2.6vw,34px)}
+.prose h3{font-size:clamp(21px,2vw,25px)}
+.prose a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rust);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.prose a:hover{color:var(--rust-d)}
+.prose ul,.prose ol{padding-left:1.3em}
+.prose li{margin:.35em 0}
+.prose blockquote{border-left:3px solid var(--rust);padding-left:18px;color:var(--mut)}
+.prose hr{border:0;border-top:1px solid var(--line);margin:2.4em 0}
+.prose :not(pre)>code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--paper-2);border-radius:5px;padding:.12em .36em}
+.prose .vt{background:var(--ink)}
+
+.code{margin:1.6em 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.code pre{margin:0;padding:18px 20px;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.fig{display:block;margin:1.8em 0}
+.fig img{display:block;width:100%;height:auto;border-radius:14px}
+.cap{display:block;margin-top:10px;font-size:14px;color:var(--mut);text-align:center}
+
+.article .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(32px,4vw,48px);font-size:14px;color:var(--mut)}
+.article .tags span{border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+.after{position:relative;margin-top:clamp(56px,7vw,96px);padding-top:28px;border-top:1.5px solid var(--ink)}
+.after .land{right:0;top:0}
+
+.bloglist{padding-top:clamp(120px,14vw,180px)}
+.bloglist h1.d{font-size:clamp(52px,7.4vw,112px)}

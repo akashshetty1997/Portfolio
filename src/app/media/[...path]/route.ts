@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { publishedMedia } from '@/lib/content';
+import { CONTENT_ROOT, publishedMedia } from '@/lib/content';
 
 // Only files referenced by published, visible entries get a URL; drafts' media stays unreachable.
 export const dynamicParams = false;
@@ -25,7 +25,7 @@ const TYPES: Record<string, string> = {
 export async function GET(_req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const rel = (await params).path.join('/');
   if (!(await publishedMedia()).includes(rel)) return new Response('Not found', { status: 404 });
-  const body = await readFile(join(process.cwd(), 'content/media', rel));
+  const body = await readFile(join(CONTENT_ROOT, 'content/media', rel));
   return new Response(new Uint8Array(body), {
     headers: {
       'Content-Type': TYPES[extname(rel).toLowerCase()] ?? 'application/octet-stream',

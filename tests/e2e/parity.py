@@ -31,6 +31,22 @@ def shot(browser, url, size, path, motion='no-preference'):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    if js:  # motion on: viewport shots at each of Ember's stops, after it lands
+        STOPS = ['.l-hero', '.l-work', '.l-oss', '.l-about', '.l-contact']
+        for name, size in VIEWS.items():
+            for url, tag in [(base, 'new'), (proto, 'proto')]:
+                ctx = b.new_context(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=1)
+                pg = ctx.new_page(); pg.goto(url, wait_until='networkidle'); pg.wait_for_timeout(2200)
+                for i, sel in enumerate(STOPS):
+                    pg.evaluate("""s => { const l = document.querySelector(s); scrollTo(0, scrollY + l.getBoundingClientRect().top - innerHeight * .55); }""", sel)
+                    pg.wait_for_timeout(2600)
+                    pg.screenshot(path=out / f'js-{name}-{i}-{tag}.png')
+                ctx.close()
+            for i in range(len(STOPS)):
+                a, c = Image.open(out / f'js-{name}-{i}-new.png'), Image.open(out / f'js-{name}-{i}-proto.png')
+                side = Image.new('RGB', (a.width + c.width + 20, a.height), 'white')
+                side.paste(a, (0, 0)); side.paste(c, (a.width + 20, 0)); side.save(out / f'js-{name}-{i}-side.png')
+        print('JS screenshots written to', out); b.close(); sys.exit(0)
     for name, size in VIEWS.items():
         new_png, old_png = out / f'{name}-new.png', out / f'{name}-proto.png'
         errors, over, text = shot(b, base, size, new_png)

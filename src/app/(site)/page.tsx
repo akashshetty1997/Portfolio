@@ -6,6 +6,7 @@ import { Nav } from '@/components/site/nav';
 import { OpenSource } from '@/components/site/open-source';
 import { Work } from '@/components/site/work';
 import { Writing } from '@/components/site/writing';
+import { Playground } from '@/components/site/playground';
 import { careerPath, getMascot, getPosts, getProjects, getSite, latestPosts } from '@/lib/content';
 
 export default async function Home() {
@@ -39,9 +40,10 @@ export default async function Home() {
         </main>
         <Footer name={site.name} guide={on.guide} />
       </div>
-      {on.guide && <Ember />}
+      {on.guide && <Ember facts={mascot.facts} />}
       <VideoDialog />
       {on.guide && <Tour mascot={mascot} />}
+      <Playground />
     </>
   );
 }

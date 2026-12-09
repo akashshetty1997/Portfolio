@@ -10,7 +10,7 @@
 ## Progress
 - [x] 0. Worktree `redesign/stage5`; Keystatic compatibility test passed; Vercel and private-repo check done; spec consolidated
 - [x] 1. CMS: routes, schema, loader, migration, media, résumé (Checkpoint 1 pending: Akash creates the Keystatic app and adds the Vercel env vars)
-- [ ] 2. Public design: layout, CSS port, home sections, responsive
+- [x] 2. Public design: layout, CSS port, home sections, responsive
 - [ ] 3. Interactions: parallax, logo objects, sound, tour, travelling Ember
 - [ ] 4. Project pages, video modal, open source, blog list and article
 - [ ] 5. SEO: metadata, JSON-LD, robots, sitemap, llms.txt, RSS, verification

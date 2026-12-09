@@ -26,12 +26,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
   const rel = (await params).path.join('/');
   if (!(await publishedMedia()).includes(rel)) return new Response('Not found', { status: 404 });
   const body = await readFile(join(CONTENT_ROOT, 'content/media', rel));
+  const ext = extname(rel).toLowerCase();
   return new Response(new Uint8Array(body), {
     headers: {
-      'Content-Type': TYPES[extname(rel).toLowerCase()] ?? 'application/octet-stream',
+      'Content-Type': TYPES[ext] ?? 'application/octet-stream',
       'Cache-Control': 'public, max-age=3600',
-      // An uploaded SVG or PDF must not run script on this origin.
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      // An uploaded SVG must not run script on this origin. PDFs are exempt: a sandbox stops the browser's PDF viewer.
+      ...(ext !== '.pdf' && { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" }),
     },
   });
 }

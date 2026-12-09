@@ -73,6 +73,13 @@ test('publishedMedia: published references only', async () => {
   for (const p of ['posts/draft-post/cover.png', 'projects/gamma/logo.png']) assert.ok(!media.includes(p), p);
 });
 
+test('publishedMedia: only real /media/ values; text, code, external URLs and .. are ignored', async () => {
+  const media = await ok.publishedMedia();
+  assert.ok(!media.includes('posts/draft-post/cover.png'), 'a text or code mention publishes nothing');
+  assert.ok(!media.some((m) => m.includes('GabcXYZ')), 'an external URL containing /media/ is not ours');
+  assert.ok(!media.some((m) => m.split('/').includes('..')), 'no .. segments');
+});
+
 test('experience: sorted by order', async () => {
   assert.deepEqual((await ok.getExperience()).map((r) => r.slug), ['now-co', 'later-co', 'early-co', 'off-path']);
 });

@@ -38,6 +38,26 @@ check("default-src 'none'" in (h.get('content-security-policy') or ''), 'media r
 for path in ['/keystatic', '/api/keystatic/tree']:
     s, h, _ = status(path)
     check('noindex' in (h.get('x-robots-tag') or ''), f'noindex header on {path}')
+
+# Local storage has no auth: a production build without GitHub storage must not expose the admin.
+req = urllib.request.Request(base + '/api/keystatic/tree', headers={'no-cors': '1'})
+try:
+    with urllib.request.urlopen(req) as r:
+        api = r.status
+except urllib.error.HTTPError as e:
+    api = e.code
+check(api == 404, f'admin API is closed on a local-storage production build (got {api})')
+check(status('/keystatic')[0] == 404, 'admin page is closed on a local-storage production build')
+s, h, _ = status('/keystatic')
+check(h.get('x-frame-options') == 'DENY' and "frame-ancestors 'none'" in (h.get('content-security-policy') or ''), 'admin cannot be framed')
+
+s, h, _ = status('/media/site/resume.pdf')
+check(s == 200 and 'sandbox' not in (h.get('content-security-policy') or ''), 'résumé PDF is not sandboxed (the PDF viewer must run)')
+s, h, _ = status('/media/projects/alpha/logo.png')
+check('sandbox' in (h.get('content-security-policy') or ''), 'other media stay sandboxed')
+
+s, _, beta = status('/work/beta')
+check(s == 200 and 'class="stage' not in beta, 'a project page without screens has no empty stage panel')
 s, h, _ = status('/')
 check(h.get('x-content-type-options') == 'nosniff' and h.get('referrer-policy') == 'strict-origin-when-cross-origin', 'security headers on /')
 

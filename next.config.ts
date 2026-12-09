@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+// The admin must never load inside another site's frame (clickjacking).
+const admin = [...noindex, { key: 'X-Frame-Options', value: 'DENY' }, { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }];
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
@@ -16,8 +18,8 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
-      { source: '/keystatic', headers: noindex },
-      { source: '/keystatic/:path*', headers: noindex },
+      { source: '/keystatic', headers: admin },
+      { source: '/keystatic/:path*', headers: admin },
       { source: '/api/:path*', headers: noindex },
     ];
   },

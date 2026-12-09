@@ -52,7 +52,7 @@ export function Feature({ p, index, line, heading = 'h3' }: { p: Project; index:
           </p>
         )}
         <Title id={`${p.slug}-h`} className="d">{p.title}</Title>
-        <p className="lead">{p.oneLiner}</p>
+        {p.oneLiner && <p className="lead">{p.oneLiner}</p>}
         {p.facts.length > 0 && (
           <ul className="facts">
             {p.facts.map((f) => <li key={f.label}><b>{f.value}</b><span>{f.label}</span></li>)}
@@ -61,16 +61,19 @@ export function Feature({ p, index, line, heading = 'h3' }: { p: Project; index:
         <Links links={p.links} />
         {p.video && <VideoChip video={p.video} />}
       </div>
-      <div className="stage">
-        {p.stage === 'ring' && p.logo && <img className="bigring" src={p.logo} alt="" aria-hidden="true" />}
-        <div className="phones">
-          {p.screens.map((s, i) => (
-            <div key={s.src} className={`ph ${PHONES[i].cls}`} data-depth={PHONES[i].depth}><Img src={s.src} alt={s.alt} /></div>
-          ))}
+      {/* No screens, no stage: a page-only project (e.g. Krue) would get an empty panel. Home features always have screens. */}
+      {p.screens.length > 0 && (
+        <div className="stage">
+          {p.stage === 'ring' && p.logo && <img className="bigring" src={p.logo} alt="" aria-hidden="true" />}
+          <div className="phones">
+            {p.screens.map((s, i) => (
+              <div key={s.src} className={`ph ${PHONES[i].cls}`} data-depth={PHONES[i].depth}><Img src={s.src} alt={s.alt} /></div>
+            ))}
+          </div>
+          {p.screensNote && <span className="note">{p.screensNote}</span>}
+          {index === 0 && line !== undefined && <span className="land l-work" data-pose="point" data-face="left" data-bub="left" data-say={line}></span>}
         </div>
-        {p.screensNote && <span className="note">{p.screensNote}</span>}
-        {index === 0 && line !== undefined && <span className="land l-work" data-pose="point" data-face="left" data-bub="left" data-say={line}></span>}
-      </div>
+      )}
     </article>
   );
 }

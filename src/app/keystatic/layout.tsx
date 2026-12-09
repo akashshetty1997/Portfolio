@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
-import KeystaticApp from './keystatic';
 
 export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } };
 
-export default function KeystaticLayout() {
+export default function KeystaticLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <KeystaticApp />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

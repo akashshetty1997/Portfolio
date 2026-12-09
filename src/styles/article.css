@@ -35,3 +35,4 @@
 
 .bloglist{padding-top:clamp(120px,14vw,180px)}
 .bloglist h1.d{font-size:clamp(52px,7.4vw,112px)}
+.work-page .feat:not(:has(>.stage)){grid-template-columns:minmax(0,760px)} /* page-only project: text column, no empty panel */

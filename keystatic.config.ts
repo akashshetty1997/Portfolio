@@ -68,11 +68,12 @@ const timeline = (orgLabel: string, titleLabel: string) => ({
   order: fields.integer({ label: 'Order', defaultValue: 0 }),
 });
 
+const github = process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github';
+// Local storage has no auth, so outside `next dev` the admin only exists behind GitHub sign-in.
+export const adminEnabled = github || process.env.NODE_ENV === 'development';
+
 export default config({
-  storage:
-    process.env.NEXT_PUBLIC_KEYSTATIC_STORAGE === 'github'
-      ? { kind: 'github', repo: 'akashshetty1997/Portfolio' }
-      : { kind: 'local' },
+  storage: github ? { kind: 'github', repo: 'akashshetty1997/Portfolio' } : { kind: 'local' },
   ui: { brand: { name: 'Akash Shetty' } },
   singletons: {
     site: singleton({

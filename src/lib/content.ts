@@ -230,10 +230,20 @@ export function contentAt(root: string) {
   }
 
   // Every /media/... path a published, visible entry references, relative to content/media.
+  // Only whole string values count (fields, image src, link href); Markdoc text and code live in `content`.
   async function publishedMedia(): Promise<string[]> {
-    const sources = [await getSite(), await getProjects(), await getPosts()];
-    const found = JSON.stringify(sources).match(/\/media\/[^"\s)]+/g) ?? [];
-    return [...new Set(found.map((m) => m.slice('/media/'.length)))].sort();
+    const sources = JSON.parse(JSON.stringify([await getSite(), await getProjects(), await getPosts()]));
+    const found = new Set<string>();
+    const walk = (v: unknown, key = ''): void => {
+      if (typeof v === 'string') {
+        if (key === 'content' || !v.startsWith('/media/')) return;
+        const rel = decodeURI(v.slice('/media/'.length));
+        if (rel && !rel.split('/').includes('..')) found.add(rel);
+      } else if (Array.isArray(v)) v.forEach((x) => walk(x));
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, k);
+    };
+    walk(sources);
+    return [...found].sort();
   }
 
   return { getSite, getMascot, getSkills, getExperience, getEducation, careerPath, getProjects, getPosts, getPost, publishedMedia };

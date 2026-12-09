@@ -26,6 +26,16 @@ def land_on(pg, sel):
 with sync_playwright() as p:
     b = p.chromium.launch()
 
+    # The tour bubble must never cover a hero logo or its label (static layout, no motion).
+    for w in [861, 1024, 1180, 1366, 1440, 1920]:
+        bp = b.new_page(viewport={'width': w, 'height': 900}, reduced_motion='reduce')
+        bp.goto(base, wait_until='networkidle')
+        hit = bp.evaluate("""() => { const a = document.querySelector('.play .bubble').getBoundingClientRect();
+          return [...document.querySelectorAll('.play .obj, .play .obj .tag')].some((el) => { const r = el.getBoundingClientRect();
+            return a.left < r.right + 8 && r.left - 8 < a.right && a.top < r.bottom + 8 && r.top - 8 < a.bottom; }); }""")
+        check(not hit, f'tour bubble clears every hero logo and label at {w}px')
+        bp.close()
+
     ctx = b.new_context(viewport={'width': 1440, 'height': 900})
     ctx.add_init_script(COUNT_AUDIO)
     pg = ctx.new_page(); errors = []

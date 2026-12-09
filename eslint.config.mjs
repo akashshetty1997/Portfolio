@@ -11,6 +11,8 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  // Plain <a> on purpose: the pre-paint head script and the motion module set up once per document load.
+  { rules: { "@next/next/no-html-link-for-pages": "off" } },
   {
     ignores: [
       "node_modules/**",

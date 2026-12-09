@@ -1,9 +1,9 @@
 import { Head } from './symbols';
 
 // The single travelling Ember rig; playground.ts moves it between the .land points.
-export function Ember({ facts }: { facts: readonly string[] }) {
+export function Ember({ facts, greeting = "", dizzy = "" }: { facts: readonly string[]; greeting?: string; dizzy?: string }) {
   return (
-    <div id="ember" aria-hidden="true" data-pose="peek" data-facts={JSON.stringify(facts)}>
+    <div id="ember" aria-hidden="true" data-pose="peek" data-facts={JSON.stringify(facts)} data-greeting={greeting} data-dizzy={dizzy}>
       <span className="say-b"></span>
       <svg className="ember" viewBox="0 0 160 172">
         <g className="flip">

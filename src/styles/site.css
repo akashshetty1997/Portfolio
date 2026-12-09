@@ -271,6 +271,11 @@ footer button{font:inherit;color:inherit;background:none;border:0;padding:0;curs
 #ember.sleep .hg{rotate:-6deg;translate:0 4px}
 #ember.sleep .tl{animation-duration:7s}
 @keyframes zz{50%{translate:3px -5px}}
+/* dizzy after a very fast scroll: the body wobbles from the feet and the eyes roll */
+#ember.dizzy .ember{animation:dizzy 1.2s ease-in-out;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes dizzy{20%{rotate:-11deg}40%{rotate:9deg}60%{rotate:-6deg}80%{rotate:3deg}}
+#ember.dizzy .eyes{animation:eyeroll .4s linear 3}
+@keyframes eyeroll{0%,100%{translate:2.6px 0}25%{translate:0 2.6px}50%{translate:-2.6px 0}75%{translate:0 -2.6px}}
 .lite #ember *,.lite #ember{animation:none!important}
 /* video chip + modal */
 .vid{display:flex;gap:14px;align-items:center;margin-top:26px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:left}

@@ -145,6 +145,7 @@ export default config({
             about: fields.text({ label: 'About', ...max(40) }),
             writing: fields.text({ label: 'Writing', ...max(40) }),
             contact: fields.text({ label: 'Contact', ...max(40) }),
+            dizzy: fields.text({ label: 'After a very fast scroll', ...max(40) }),
           },
           { label: 'Line at each stop (empty = silent)' },
         ),

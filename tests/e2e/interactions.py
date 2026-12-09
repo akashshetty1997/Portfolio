@@ -36,6 +36,22 @@ with sync_playwright() as p:
         check(not hit, f'tour bubble clears every hero logo and label at {w}px')
         bp.close()
 
+    # Load: Ember arrives asleep, wakes, greets; the tour bubble waits for the greeting.
+    wp = b.new_page(viewport={'width': 1440, 'height': 900})
+    wp.goto(base, wait_until='domcontentloaded'); wp.wait_for_selector('#ember.in', timeout=4000)
+    check(wp.evaluate("document.querySelector('#ember').classList.contains('sleep')"), 'Ember arrives asleep')
+    greeting = wp.evaluate("document.querySelector('#ember').dataset.greeting")
+    wp.wait_for_function("g => { const e = document.querySelector('#ember'); return e.classList.contains('talk') && e.querySelector('.say-b').textContent === g; }", arg=greeting, timeout=4000)
+    check(not wp.evaluate("document.querySelector('#ember').classList.contains('sleep')"), f'Ember wakes up and says "{greeting}"')
+    check(not wp.evaluate("document.querySelector('.bubble').classList.contains('up')"), 'tour bubble waits for the greeting')
+    # Fast scroll: Ember drops in where you stop, dizzy, and is on screen.
+    wp.wait_for_selector('.bubble.up', timeout=6000)
+    wp.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+    wp.wait_for_selector('#ember.dizzy', timeout=3000)
+    vis = wp.evaluate("(() => { const r = document.querySelector('#ember').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })()")
+    check(vis, 'fast scroll: Ember drops in dizzy and stays visible')
+    wp.close()
+
     ctx = b.new_context(viewport={'width': 1440, 'height': 900})
     ctx.add_init_script(COUNT_AUDIO)
     pg = ctx.new_page(); errors = []
@@ -51,6 +67,7 @@ with sync_playwright() as p:
     pg.click('.snd')
 
     check(pg.evaluate("document.querySelector('#ember').classList.contains('in')"), 'Ember entered')
+    pg.wait_for_selector('.bubble.up', timeout=6000)
     check(pg.evaluate("document.querySelector('.bubble').classList.contains('up')"), 'tour bubble popped')
     pg.focus('.bubble'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
     check(pg.evaluate("document.querySelector('#tour').matches(':popover-open')"), 'tour opens with the keyboard')

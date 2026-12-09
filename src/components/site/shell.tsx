@@ -15,7 +15,7 @@ export async function Shell({ children, ember = false }: { children: React.React
         <main id="top">{children}</main>
         <Footer name={site.name} guide={false} />
       </div>
-      {ember && on.guide && <Ember facts={mascot.facts} />}
+      {ember && on.guide && <Ember facts={mascot.facts} dizzy={mascot.lines.dizzy} />}
       <VideoDialog />
       <Playground />
     </>

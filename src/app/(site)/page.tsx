@@ -52,7 +52,7 @@ export default async function Home() {
         </main>
         <Footer name={site.name} guide={on.guide} />
       </div>
-      {on.guide && <Ember facts={mascot.facts} />}
+      {on.guide && <Ember facts={mascot.facts} greeting={mascot.greeting} dizzy={mascot.lines.dizzy} />}
       <VideoDialog />
       {on.guide && <Tour mascot={mascot} />}
       <Playground />

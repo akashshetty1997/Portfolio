@@ -211,11 +211,24 @@ export function init(): () => void {
     if (!said.has(l)) { said.add(l); say(l.dataset.say); }
     rest();
   }
-  function jumpTo(l: El | null) {
-    if (!E || !l || l === cur || !cur) return;
+  function dropIn(l: El, dizzy: boolean) { // drop in from the top of the screen; after a very fast scroll, wobble and say so
+    busy = true; place(l);
+    const fall = -(spot(l).y - scrollY + E!.offsetHeight);
+    E!.dataset.pose = 'jump';
+    E!.animate([{ transform: `translateY(${fall}px)` }, { transform: 'translateY(0) scale(1.18,.8)', offset: 0.8 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.5,0,.7,1)' }).onfinish = () => {
+      Sound.land(); busy = false; land(l);
+      if (dizzy) { E!.classList.add('dizzy'); say(E!.dataset.dizzy, 1800); later(() => E!.classList.remove('dizzy'), 1300); }
+      const w = want; want = null; if (w && w !== l) later(() => jumpTo(w), 300);
+    };
+  }
+  function jumpTo(l: El | null, fast = false) {
+    if (!E || !l || !cur) return;
     if (busy) { want = l; return; }
-    E.classList.remove('talk', 'sleep');
+    if (l === cur && !fast) return;
+    E.classList.remove('talk', 'sleep', 'dizzy');
     if (lite()) { land(l); return; } // no travel in lite or reduced-motion mode
+    const top = cur.getBoundingClientRect().top;
+    if (fast || top < -E.offsetHeight || top > innerHeight + E.offsetHeight) { dropIn(l, fast); return; } // an arc from off screen would be invisible
     busy = true;
     const a = spot(cur), b = spot(l), dx = a.x - b.x, dy = a.y - b.y, dist = Math.hypot(dx, dy);
     const dur = Math.min(1300, 640 + dist * 0.22), lift = Math.min(240, 80 + dist * 0.1);
@@ -248,18 +261,34 @@ export function init(): () => void {
   }
 
   if (E && ES && lands.length) {
-    let settle = 0;
-    on(window, 'scroll', () => { clearTimeout(settle); settle = later(() => jumpTo(pick()), 180); }, { passive: true });
+    // one scroll gesture = scroll events until it settles; "fast" = over two screens at > 2.5 px/ms
+    let settle = 0, from = scrollY, t0 = 0;
+    on(window, 'scroll', () => {
+      if (!t0) { t0 = performance.now(); }
+      clearTimeout(settle);
+      settle = later(() => {
+        const d = Math.abs(scrollY - from), ms = Math.max(16, performance.now() - t0 - 180);
+        const fast = d > innerHeight * 2 && d / ms > 2.5;
+        from = scrollY; t0 = 0; jumpTo(pick(), fast);
+      }, 180);
+    }, { passive: true });
     on(window, 'resize', () => cur && !busy && place(cur));
     if (details) on(details, 'toggle', () => cur && !busy && place(cur));
     on(window, 'load', () => cur && !busy && place(cur));
 
-    // entrance: Ember peeks up from the ledge, then the tour bubble pops
+    // entrance: Ember peeks up from the ledge asleep, wakes with a hop and greets; then the tour bubble pops
     later(() => {
       land(pick() || lands[0]); E.classList.add('in');
-      if (!lite()) E.animate([{ transform: 'translateY(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.3,1)' });
-      later(() => bubble?.classList.add('up'), lite() ? 0 : 700);
-    }, lite() ? 0 : 900);
+      const hi = E.dataset.greeting, talk = hi ? 1800 : 0;
+      if (lite()) { say(hi, talk); later(() => bubble?.classList.add('up'), talk); return; }
+      E.classList.add('sleep');
+      E.animate([{ transform: 'translateY(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.3,1)' });
+      later(() => {
+        if (!E.classList.contains('sleep')) { bubble?.classList.add('up'); return; } // already woken by a click or a scroll
+        rest(); ES.classList.remove('hop'); void ES.getBoundingClientRect(); ES.classList.add('hop'); Sound.chirp();
+        say(hi, talk); later(() => bubble?.classList.add('up'), talk + 200);
+      }, 1500);
+    }, lite() ? 0 : 600);
 
     // click Ember: a hop; three quick clicks: a spin and a secret line
     let clicks = 0, last = 0;

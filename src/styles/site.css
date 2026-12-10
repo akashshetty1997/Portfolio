@@ -206,6 +206,8 @@ footer button{font:inherit;color:inherit;background:none;border:0;padding:0;curs
 .s3 .tag{transform:translateX(-50%) rotate(-9deg)}
 .s2{width:clamp(118px,10.5vw,148px);left:0;bottom:14%;--rot:-8deg}
 [data-p=no-bad-days-club] .lg{background:#FFF8EF;padding:9%;box-shadow:0 24px 40px -16px rgba(21,20,19,.3),inset 0 0 0 1px var(--line);animation-delay:-4.1s}
+[data-p=ai-native-assignments] .lg{box-shadow:0 24px 40px -16px rgba(31,59,102,.45);animation-delay:-2.2s}
+[data-p=whereithurts] .lg{box-shadow:0 26px 40px -18px rgba(200,83,42,.42);animation-delay:-4.1s}
 .s2:hover,.s2:focus-visible{--rot:-2deg;--lift:-10px}
 .s2 .tag{transform:translateX(-50%) rotate(8deg)}
 .app .tag{bottom:-42px}

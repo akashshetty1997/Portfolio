@@ -79,7 +79,7 @@ export function Feature({ p, index, line, heading = 'h3' }: { p: Project; index:
 }
 
 function Row({ p }: { p: Project }) {
-  const page = hasPage(p) && !p.featured; // featured rows keep their outside link, as before
+  const page = hasPage(p);
   const href = page ? `/projects/${p.slug}` : p.links.website ?? p.links.repo ?? p.links.appStore ?? p.links.googlePlay;
   const inner = (
     <>

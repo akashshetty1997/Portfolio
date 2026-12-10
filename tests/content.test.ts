@@ -97,10 +97,10 @@ const real = contentAt(new URL('..', import.meta.url).pathname);
 
 test('real content: featured, open source and path match the frozen design', async () => {
   // No Bad Days Club and Krue are hidden until Akash has permission to show them.
-  assert.deepEqual((await real.getProjects({ featured: true })).map((p) => p.slug), ['fitlens-ai']);
+  assert.deepEqual((await real.getProjects({ featured: true })).map((p) => p.slug), ['fitlens-ai', 'whereithurts', 'ai-native-assignments']);
   assert.deepEqual((await real.getProjects({ kind: 'open-source' })).map((p) => p.slug), ['open-food-facts']);
   assert.deepEqual((await real.getProjects({ featured: false, kind: 'personal' })).map((p) => p.title), [
-    'AI-Native Assignments', 'WhereItHurts', 'Derm Platform', 'FleetDoc', 'Memory Machines', 'Mini Issue Tracker',
+    'Derm Platform', 'FleetDoc', 'Memory Machines', 'Mini Issue Tracker',
   ]);
   assert.deepEqual((await real.careerPath()).map((s) => `${s.year} ${s.label}`), [
     '2019 Byte Academy', '2021 SoftXways', '2024 Goodpass', '2025 Northeastern', '2026 Amazon Search', 'Now FitLens AI',

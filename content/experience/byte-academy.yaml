@@ -3,9 +3,9 @@ title: "Software Engineer"
 start: "Dec 2019"
 end: "Feb 2021"
 highlights:
-  - "Contributed to a website builder SaaS platform using React, implementing reusable component architecture and Object-Oriented design patterns that enabled 50+ ETF clients to create custom sites, reducing dev team dependency by 80%."
-  - "Implemented Git branching strategies and code review processes with a 5-person distributed team, reducing merge conflicts by 65% through systematic testing and documentation."
-  - "Developed deployment automation by contributing Python scripts for Jenkins CI/CD pipelines with error handling and rollback mechanisms, achieving 98% deployment success rate."
+  - "Contributed to a **website builder SaaS platform** using React, implementing reusable component architecture and Object-Oriented design patterns that enabled **50+ ETF clients** to create custom sites, reducing **dev team dependency by 80%**."
+  - "Implemented Git branching strategies and code review processes with a **5-person distributed team**, reducing **merge conflicts by 65%** through systematic testing and documentation."
+  - "Developed deployment automation by contributing **Python scripts for Jenkins CI/CD pipelines** with error handling and rollback mechanisms, achieving **98% deployment success rate**."
 onPath: true
 pathLabel: "Byte Academy"
 order: 4

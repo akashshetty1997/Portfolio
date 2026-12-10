@@ -58,7 +58,7 @@ const timeline = (orgLabel: string, titleLabel: string) => ({
   title: fields.text({ label: titleLabel }),
   start: fields.text({ label: 'Start (e.g. Dec 2019)' }),
   end: fields.text({ label: 'End (empty = current)' }),
-  highlights: fields.array(fields.text({ label: 'Highlight', multiline: true }), {
+  highlights: fields.array(fields.text({ label: 'Highlight (wrap words in **two stars** to make them bold)', multiline: true }), {
     label: 'Highlights',
     itemLabel: (p) => p.value.slice(0, 60),
     validation: { length: { max: 4 } },

@@ -1,5 +1,8 @@
 import type { Role } from '@/lib/content';
 
+// **word** in a highlight renders bold; odd split parts are the bold ones.
+const rich = (h: string) => h.split(/\*\*(.+?)\*\*/).map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t));
+
 // Work = jobs (from the Experience entries). Projects are a separate section.
 export function Experience({ roles }: { roles: Role[] }) {
   return (
@@ -15,7 +18,7 @@ export function Experience({ roles }: { roles: Role[] }) {
             </p>
             <div>
               <h3>{r.title}</h3>
-              {r.highlights.length > 0 && <ul className="mut">{r.highlights.map((h) => <li key={h}>{h}</li>)}</ul>}
+              {r.highlights.length > 0 && <ul className="mut">{r.highlights.map((h) => <li key={h}>{rich(h)}</li>)}</ul>}
             </div>
           </li>
         ))}

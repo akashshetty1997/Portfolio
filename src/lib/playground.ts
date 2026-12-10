@@ -167,7 +167,7 @@ export function init(): () => void {
   const lands = $$('.land');
   const said = new WeakSet<El>();
   const secrets: string[] = E?.dataset.facts ? JSON.parse(E.dataset.facts) : [];
-  let cur: El | null = null, busy = false, want: El | null = null, idleT = 0, sleepT = 0, lookT = 0, talkT = 0, secretN = 0;
+  let cur: El | null = null, busy = false, want: El | null = null, idleT = 0, sleepT = 0, lookT = 0, talkT = 0, secretN = 0, tourLine = "";
 
   function spot(l: El) { // Ember's feet on the landing point, kept inside the page width
     const r = l.getBoundingClientRect(), w = E!.offsetWidth, x = r.left + scrollX - w / 2;
@@ -190,7 +190,8 @@ export function init(): () => void {
     cur = l; E!.dataset.pose = l.dataset.pose; E!.dataset.face = l.dataset.face || 'right'; E!.dataset.bub = l.dataset.bub || 'left';
     place(l);
     E!.classList.add('happy'); later(() => E!.classList.remove('happy'), 450);
-    if (!said.has(l)) { said.add(l); say(l.dataset.say); }
+    if (tourLine) say(tourLine, 60000); // guided tour: he says the stop's line wherever he lands
+    else if (!said.has(l)) { said.add(l); say(l.dataset.say); }
     rest();
   }
   // enter from the side of the screen his old stop left by: scrolling down he drops from the top,
@@ -256,7 +257,8 @@ export function init(): () => void {
       settle = later(() => {
         const d = Math.abs(scrollY - from), ms = Math.max(16, performance.now() - t0 - 180);
         const fast = d > innerHeight * 2 && d / ms > 2.5;
-        from = scrollY; t0 = 0; jumpTo(pick(), fast && !H.classList.contains('touring')); // the guided tour's own long scrolls are not dizzying
+        from = scrollY; t0 = 0; jumpTo(pick(), fast && !tourLine); // the guided tour's own long scrolls are not dizzying
+        if (tourLine && !busy) say(tourLine, 60000); // already standing at this stop
       }, 180);
     }, { passive: true });
     on(window, 'resize', () => cur && !busy && place(cur));
@@ -353,25 +355,32 @@ export function init(): () => void {
     if (showg) on(showg, 'click', () => { H.classList.remove('no-guide'); store('guide'); bubble?.classList.add('up'); tour.showPopover(); });
   }
 
-  // guided tour: the hero bubble scrolls stop to stop (Ember hops along) and the bar sums each one up;
-  // the reader's own wheel, touch or key ends it; the last stop opens the menu. Without JS the bubble opens the menu.
+  // guided tour: the hero bubble scrolls stop to stop; Ember hops to each and says its line in his speech bubble
+  // (the bar holds the controls and a screen-reader copy of the line). The reader's own wheel, touch or key ends it;
+  // the last stop opens the menu. Without JS the bubble opens the menu.
   const bar = $('#tourbar');
   const steps: { target: string; say: string }[] = bar ? JSON.parse(bar.dataset.steps || '[]') : [];
-  if (bar && bubble && steps.length) {
+  if (E && bar && bubble && steps.length) {
     const num = $('small', bar)!, txt = $('p span', bar)!;
-    let at = -1, tT = 0;
+    let at = -1, tT = 0, sayT = 0;
     const stop = (menu = false) => {
-      clearTimeout(tT); at = -1; bar.hidden = true; H.classList.remove('touring');
+      clearTimeout(tT); clearTimeout(sayT); at = -1; tourLine = ''; bar.hidden = true;
+      H.classList.remove('touring'); E.classList.remove('talk');
       if (menu) tour?.showPopover(); else bubble.focus({ preventScroll: true });
     };
     const go = (n: number): void => {
-      clearTimeout(tT);
+      clearTimeout(tT); clearTimeout(sayT);
       if (n >= steps.length) return stop(true);
       const el = $(steps[n].target);
       if (!el) return go(n + 1); // a stop whose section is switched off
-      at = n; el.scrollIntoView({ behavior: lite() ? 'auto' : 'smooth', block: 'start' });
-      num.textContent = `${n + 1} of ${steps.length}`; txt.textContent = steps[n].say; Sound.chirp();
-      tT = later(() => go(n + 1), 3200 + steps[n].say.length * 45);
+      at = n; tourLine = steps[n].say; E.classList.remove('talk');
+      // section top at the top, unless that leaves Ember's landing spot under the tour bar: then scroll on until it clears
+      const top = el.getBoundingClientRect().top + scrollY, spotY = $('.land', el)?.getBoundingClientRect().top;
+      const y = spotY === undefined ? top : Math.max(top, spotY + scrollY - (innerHeight - 150));
+      scrollTo({ top: y, behavior: lite() ? 'auto' : 'smooth' });
+      num.textContent = `Guided tour · ${n + 1} of ${steps.length}`; txt.textContent = tourLine; Sound.chirp();
+      sayT = later(() => { if (!busy) say(tourLine, 60000); }, 1500); // in case the page did not need to scroll
+      tT = later(() => go(n + 1), 4200 + tourLine.length * 45);
     };
     on(bubble, 'click', (e: Event) => {
       e.preventDefault(); // cancels the popover the bubble opens without JS

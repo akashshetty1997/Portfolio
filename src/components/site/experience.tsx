@@ -9,6 +9,8 @@ export function Experience({ roles }: { roles: Role[] }) {
     <section id="work" className="jobs-s" aria-labelledby="work-h">
       <p className="eyebrow">Work</p>
       <h2 id="work-h" className="d sm">Where I’ve worked.</h2>
+      <div className="joblist">
+      <span className="land l-jobs" data-pose="point" data-face="left" data-bub="left"></span>
       <ol className="jobs">
         {roles.map((r) => (
           <li key={r.slug} className="job">
@@ -23,6 +25,7 @@ export function Experience({ roles }: { roles: Role[] }) {
           </li>
         ))}
       </ol>
+      </div>
     </section>
   );
 }

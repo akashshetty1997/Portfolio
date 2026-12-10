@@ -38,7 +38,6 @@ export function Tour({ mascot }: { mascot: Mascot }) {
     <>
     {/* Guided tour: "Want the tour?" scrolls through these stops while Ember sums each one up; playground.ts drives it. */}
     <div id="tourbar" hidden role="region" aria-label="Guided tour" data-steps={JSON.stringify(steps)}>
-      <Head />
       <p aria-live="polite"><small></small><span></span></p>
       <button className="nx" type="button">Next</button>
       <button className="st" type="button">Stop</button>

@@ -118,6 +118,14 @@ with sync_playwright() as p:
     check(not pg.evaluate("document.querySelector('#tour').matches(':popover-open')"), 'guided tour does not open the menu first')
     check('Work' in pg.inner_text('#tourbar'), 'first stop sums up Work')
     check(abs(pg.evaluate("document.querySelector('#work').getBoundingClientRect().top")) < 200, 'tour scrolled to Work')
+    pg.wait_for_timeout(1500)
+    spoke = pg.evaluate("""() => { const e = document.querySelector('#ember'), b = e.querySelector('.say-b').getBoundingClientRect();
+      const l = document.querySelector('.l-jobs').getBoundingClientRect(), r = e.getBoundingClientRect();
+      return { talk: e.classList.contains('talk'), text: e.querySelector('.say-b').textContent,
+        near: Math.abs(r.bottom - l.top) < 8, inView: b.left >= 0 && b.right <= innerWidth && b.top >= 0 }; }""")
+    check(spoke['near'], 'Ember hops to the Work section')
+    check(spoke['talk'] and spoke['text'].startswith('Work'), 'Ember says the Work line himself')
+    check(spoke['inView'], "Ember's tour bubble stays on screen")
     pg.click('#tourbar .nx'); pg.wait_for_timeout(1500)
     check('Projects' in pg.inner_text('#tourbar'), 'Next goes to Projects')
     pg.mouse.wheel(0, 300); pg.wait_for_timeout(300)

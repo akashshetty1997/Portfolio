@@ -30,10 +30,19 @@ export function Ember({ facts, greeting = "", dizzy = "" }: { facts: readonly st
   );
 }
 
-type Mascot = { greeting: string; intro: string; tour: readonly { label: string; target: string }[] };
+type Mascot = { greeting: string; intro: string; tour: readonly { label: string; target: string; say: string }[] };
 
 export function Tour({ mascot }: { mascot: Mascot }) {
+  const steps = mascot.tour.filter((t) => t.say).map(({ target, say }) => ({ target, say }));
   return (
+    <>
+    {/* Guided tour: "Want the tour?" scrolls through these stops while Ember sums each one up; playground.ts drives it. */}
+    <div id="tourbar" hidden role="region" aria-label="Guided tour" data-steps={JSON.stringify(steps)}>
+      <Head />
+      <p aria-live="polite"><small></small><span></span></p>
+      <button className="nx" type="button">Next</button>
+      <button className="st" type="button">Stop</button>
+    </div>
     <div id="tour" popover="auto" role="dialog" aria-labelledby="tour-h">
       <div className="tcard">
         <header><Head /><div><b id="tour-h">{mascot.greeting}</b><p>{mascot.intro}</p></div></header>
@@ -44,6 +53,7 @@ export function Tour({ mascot }: { mascot: Mascot }) {
         <button className="x" type="button" popoverTarget="tour" popoverTargetAction="hide" aria-label="Close">×</button>
       </div>
     </div>
+    </>
   );
 }
 

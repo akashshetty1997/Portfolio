@@ -256,7 +256,7 @@ export function init(): () => void {
       settle = later(() => {
         const d = Math.abs(scrollY - from), ms = Math.max(16, performance.now() - t0 - 180);
         const fast = d > innerHeight * 2 && d / ms > 2.5;
-        from = scrollY; t0 = 0; jumpTo(pick(), fast);
+        from = scrollY; t0 = 0; jumpTo(pick(), fast && !H.classList.contains('touring')); // the guided tour's own long scrolls are not dizzying
       }, 180);
     }, { passive: true });
     on(window, 'resize', () => cur && !busy && place(cur));
@@ -351,6 +351,39 @@ export function init(): () => void {
     on($('.hide', tour)!, 'click', () => { tour.hidePopover(); H.classList.add('no-guide'); store('guide', 'off'); });
     const showg = $('.showg');
     if (showg) on(showg, 'click', () => { H.classList.remove('no-guide'); store('guide'); bubble?.classList.add('up'); tour.showPopover(); });
+  }
+
+  // guided tour: the hero bubble scrolls stop to stop (Ember hops along) and the bar sums each one up;
+  // the reader's own wheel, touch or key ends it; the last stop opens the menu. Without JS the bubble opens the menu.
+  const bar = $('#tourbar');
+  const steps: { target: string; say: string }[] = bar ? JSON.parse(bar.dataset.steps || '[]') : [];
+  if (bar && bubble && steps.length) {
+    const num = $('small', bar)!, txt = $('p span', bar)!;
+    let at = -1, tT = 0;
+    const stop = (menu = false) => {
+      clearTimeout(tT); at = -1; bar.hidden = true; H.classList.remove('touring');
+      if (menu) tour?.showPopover(); else bubble.focus({ preventScroll: true });
+    };
+    const go = (n: number): void => {
+      clearTimeout(tT);
+      if (n >= steps.length) return stop(true);
+      const el = $(steps[n].target);
+      if (!el) return go(n + 1); // a stop whose section is switched off
+      at = n; el.scrollIntoView({ behavior: lite() ? 'auto' : 'smooth', block: 'start' });
+      num.textContent = `${n + 1} of ${steps.length}`; txt.textContent = steps[n].say; Sound.chirp();
+      tT = later(() => go(n + 1), 3200 + steps[n].say.length * 45);
+    };
+    on(bubble, 'click', (e: Event) => {
+      e.preventDefault(); // cancels the popover the bubble opens without JS
+      H.classList.add('touring'); bar.hidden = false; $('.nx', bar)!.focus({ preventScroll: true }); go(0);
+    });
+    on($('.nx', bar)!, 'click', () => go(at + 1));
+    on($('.st', bar)!, 'click', () => stop());
+    const quit = (e: Event) => {
+      if (at < 0) return;
+      if (e.type === 'wheel' || (e as KeyboardEvent).key === 'Escape' || !bar.contains(e.target as Node)) stop();
+    };
+    for (const t of ['wheel', 'touchstart', 'keydown']) on(window, t, quit, { passive: true });
   }
 
   /* ---------- Reveals (JS adds the hiding class, so no-JS shows everything) ---------- */

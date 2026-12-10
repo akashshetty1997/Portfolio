@@ -109,10 +109,28 @@ with sync_playwright() as p:
     check(pg.evaluate("document.querySelector('#ember').classList.contains('in')"), 'Ember entered')
     pg.wait_for_selector('.bubble.up', timeout=6000)
     check(pg.evaluate("document.querySelector('.bubble').classList.contains('up')"), 'tour bubble popped')
-    pg.focus('.bubble'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
-    check(pg.evaluate("document.querySelector('#tour').matches(':popover-open')"), 'tour opens with the keyboard')
+    # Ember's empty svg box once sat on the bubble on desktop and swallowed the click
+    hit = pg.evaluate("""() => { const r = document.querySelector('.bubble').getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.bubble') !== null; }""")
+    check(hit, 'nothing covers the tour bubble')
+    pg.click('.bubble'); pg.wait_for_timeout(1500)
+    check(pg.is_visible('#tourbar'), 'clicking the bubble starts the guided tour')
+    check(not pg.evaluate("document.querySelector('#tour').matches(':popover-open')"), 'guided tour does not open the menu first')
+    check('Work' in pg.inner_text('#tourbar'), 'first stop sums up Work')
+    check(abs(pg.evaluate("document.querySelector('#work').getBoundingClientRect().top")) < 200, 'tour scrolled to Work')
+    pg.click('#tourbar .nx'); pg.wait_for_timeout(1500)
+    check('Projects' in pg.inner_text('#tourbar'), 'Next goes to Projects')
+    pg.mouse.wheel(0, 300); pg.wait_for_timeout(300)
+    check(not pg.is_visible('#tourbar'), 'the reader scrolling ends the tour')
+    pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(1500)
+    pg.focus('.bubble'); pg.keyboard.press('Enter'); pg.wait_for_timeout(600)
+    check(pg.is_visible('#tourbar'), 'tour starts with the keyboard')
+    for _ in range(6):
+        if not pg.is_visible('#tourbar'): break
+        pg.click('#tourbar .nx'); pg.wait_for_timeout(900)
+    check(pg.evaluate("document.querySelector('#tour').matches(':popover-open')"), 'the last stop opens the menu')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
-    check(not pg.evaluate("document.querySelector('#tour').matches(':popover-open')"), 'tour closes with Escape')
+    check(not pg.evaluate("document.querySelector('#tour').matches(':popover-open')"), 'menu closes with Escape')
 
     for sel, pose in [('.l-work', 'point'), ('.l-oss', 'point'), ('.l-about', 'sit'), ('.l-contact', 'wave')]:
         check(land_on(pg, sel) == pose, f'Ember pose at {sel} is {pose}')

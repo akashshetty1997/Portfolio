@@ -133,11 +133,14 @@ export default config({
         greeting: fields.text({ label: 'Tour title', ...max(40) }),
         intro: fields.text({ label: 'Tour intro', ...max(40) }),
         prompt: fields.text({ label: 'Hero bubble', ...max(40) }),
-        tour: fields.array(fields.object({ label: fields.text({ label: 'Label', ...max(40) }), target: fields.text({ label: 'Target (#about, #work…)' }) }), {
-          label: 'Tour stops',
-          itemLabel: (p) => p.fields.label.value,
-          validation: { length: { max: 4 } },
-        }),
+        tour: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', ...max(40) }),
+            target: fields.text({ label: 'Target (#about, #work…)' }),
+            say: fields.text({ label: 'Guided tour: what Ember says here (empty = skipped)', multiline: true, ...max(120) }),
+          }),
+          { label: 'Tour stops (in page order)', itemLabel: (p) => p.fields.label.value, validation: { length: { max: 6 } } },
+        ),
         lines: fields.object(
           {
             hero: fields.text({ label: 'Hero', ...max(40) }),

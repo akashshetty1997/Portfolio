@@ -63,6 +63,16 @@ img{display:block;max-width:100%;height:auto}
 .tcard{width:min(360px,calc(100vw - 32px));background:#fff;border-radius:22px;padding:22px 22px 14px;box-shadow:0 30px 60px -20px rgba(21,20,19,.35),0 0 0 1px var(--line);position:relative}
 .tcard header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .tcard header svg{width:52px;height:44px;flex:none}
+#tourbar:not([hidden]){position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:31;display:flex;align-items:center;gap:12px;width:min(620px,calc(100vw - 24px));background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:12px 12px 12px 14px;box-shadow:0 8px 0 -2px var(--paper-2),0 20px 40px -20px rgba(21,20,19,.35);animation:barin .4s cubic-bezier(.2,1.4,.3,1)}
+#tourbar>svg{width:44px;height:38px;flex:none}
+#tourbar p{flex:1;margin:0;font-size:15px;line-height:1.4}
+#tourbar small{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}
+#tourbar button{flex:none;font:600 14px/1 var(--dsp);border:1.5px solid var(--ink);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--ink);color:#fff}
+#tourbar .st{background:#fff;color:var(--ink)}
+@keyframes barin{from{translate:-50% 16px;opacity:0}}
+.lite #tourbar{animation:none}
+.touring #ember .say-b{display:none}
+@media (max-width:560px){#tourbar:not([hidden]){flex-wrap:wrap;bottom:12px}#tourbar p{flex-basis:calc(100% - 56px)}#tourbar button{flex:1}}
 .tcard b{display:block;font-size:17px}.tcard p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 .tcard ul{list-style:none;margin:6px 0 8px;padding:0}
 .tcard li a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;padding:12px 4px;border-top:1px solid #EEEAE3;font-weight:550;font-size:15.5px}
@@ -243,7 +253,8 @@ footer button{font:inherit;color:inherit;background:none;border:0;padding:0;curs
 .contact .l-contact{right:8%;bottom:40px}
 #ember{position:absolute;left:0;top:0;width:clamp(86px,9vw,128px);z-index:30;pointer-events:none;opacity:0;transform-origin:50% 100%}
 #ember.in{opacity:1;transition:opacity .4s}
-#ember svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:auto;cursor:pointer}
+#ember svg{display:block;width:100%;height:auto;overflow:visible;cursor:pointer}
+#ember .flip{pointer-events:auto} /* only his painted shapes take clicks: the empty svg box sat on the tour bubble */
 #ember .say-b{bottom:calc(100% + 4px)}
 #ember[data-bub=left] .say-b{left:auto;right:64%;border-radius:16px 16px 4px 16px;transform-origin:100% 100%}
 #ember.talk .say-b{opacity:1;translate:0 0;scale:1}

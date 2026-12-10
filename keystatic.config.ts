@@ -192,6 +192,11 @@ export default config({
           itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}`,
           validation: { length: { max: 3 } },
         }),
+        stack: fields.array(fields.text({ label: 'Language or tool', ...max(24) }), {
+          label: 'Languages and tools',
+          itemLabel: (p) => p.value,
+          validation: { length: { max: 8 } },
+        }),
         featured: fields.checkbox({ label: 'Featured (max 3, not open source)' }),
         order: fields.integer({ label: 'Order', defaultValue: 0 }),
         hidden: fields.checkbox({ label: 'Hidden' }),

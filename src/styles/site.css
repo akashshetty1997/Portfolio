@@ -215,6 +215,9 @@ footer button{font:inherit;color:inherit;background:none;border:0;padding:0;curs
 @keyframes pop{35%{scale:.88}70%{scale:1.06}}
 .mini.app{width:80px;height:auto}
 .mini.app .lg{animation:none}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;max-width:560px}
+.stack span{font-size:12.5px;font-weight:600;line-height:1;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+.feat .stack{margin:18px 0 22px}
 .lg .ini{display:grid;place-items:center;height:100%;border-radius:inherit;background:var(--ink);color:#fff;font:700 34px/1 var(--dsp)}
 .mini[data-p=no-bad-days-club] .lg{box-shadow:inset 0 0 0 1px var(--line)}
 .mini[data-p=krue] .lg{filter:none}

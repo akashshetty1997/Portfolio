@@ -20,6 +20,7 @@ export type Project = {
   status: string;
   oneLiner: string;
   facts: { value: string; label: string }[];
+  stack: string[];
   featured: boolean;
   order: number;
   logo: string | null;
@@ -167,6 +168,7 @@ export function contentAt(root: string) {
         status: e.status,
         oneLiner: e.oneLiner,
         facts: [...e.facts],
+        stack: e.stack.filter(Boolean),
         featured: e.featured,
         order: e.order ?? 0,
         logo: e.logo,

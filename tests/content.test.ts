@@ -98,6 +98,7 @@ const real = contentAt(new URL('..', import.meta.url).pathname);
 test('real content: featured, open source and path match the frozen design', async () => {
   // No Bad Days Club and Krue are hidden until Akash has permission to show them.
   assert.deepEqual((await real.getProjects({ featured: true })).map((p) => p.slug), ['fitlens-ai', 'whereithurts', 'ai-native-assignments']);
+  assert.ok((await real.getProjects({ featured: true })).every((p) => p.stack.length > 0), 'featured projects list their stack');
   assert.deepEqual((await real.getProjects({ kind: 'open-source' })).map((p) => p.slug), ['open-food-facts']);
   assert.deepEqual((await real.getProjects({ featured: false, kind: 'personal' })).map((p) => p.title), [
     'Derm Platform', 'FleetDoc', 'Memory Machines', 'Mini Issue Tracker',

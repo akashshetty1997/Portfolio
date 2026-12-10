@@ -20,6 +20,12 @@ export function VideoChip({ video, title = 'Watch the demo', sub }: { video: Vid
   );
 }
 
+// span, not ul: it also sits inside the row's link, where block lists are not allowed.
+function Stack({ items }: { items: string[] }) {
+  if (items.length === 0) return null;
+  return <span className="stack" role="list" aria-label="Built with">{items.map((t) => <span key={t} role="listitem">{t}</span>)}</span>;
+}
+
 function Links({ links }: { links: Project['links'] }) {
   const { website, appStore, googlePlay, repo } = links;
   if (!appStore && !googlePlay) {
@@ -53,6 +59,7 @@ export function Feature({ p, index, line, heading = 'h3' }: { p: Project; index:
         )}
         <Title id={`${p.slug}-h`} className="d">{p.title}</Title>
         {p.oneLiner && <p className="lead">{p.oneLiner}</p>}
+        <Stack items={p.stack} />
         {p.facts.length > 0 && (
           <ul className="facts">
             {p.facts.map((f) => <li key={f.label}><b>{f.value}</b><span>{f.label}</span></li>)}
@@ -84,7 +91,7 @@ function Row({ p }: { p: Project }) {
   const inner = (
     <>
       <span className="mini app" data-p={p.slug}><span className="lg">{p.logo ? <Img src={p.logo} /> : <b className="ini" aria-hidden="true">{p.title[0]}</b>}</span></span>
-      <span><h3 className="d">{p.title}</h3>{p.oneLiner && <span className="mut">{p.oneLiner}</span>}</span>
+      <span><h3 className="d">{p.title}</h3>{p.oneLiner && <span className="mut">{p.oneLiner}</span>}<Stack items={p.stack} /></span>
       <span className="go" aria-hidden="true">→</span>
     </>
   );

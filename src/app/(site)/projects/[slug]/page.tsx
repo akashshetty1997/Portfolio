@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: p.title,
     description: p.oneLiner || p.summary,
-    alternates: { canonical: `/work/${p.slug}` },
+    alternates: { canonical: `/projects/${p.slug}` },
     openGraph: { images: [p.video?.thumbnail ?? p.screens[0]?.src ?? ogImage(site)] },
   };
 }
@@ -39,7 +39,7 @@ export default async function ProjectPage({ params }: Props) {
         <OpenSource projects={[p]} heading="h1" />
       ) : (
         <section className="work-page" aria-label={p.title}>
-          <p className="eyebrow"><a href="/#work">Things I’ve built</a></p>
+          <p className="eyebrow"><a href="/#projects">Projects</a></p>
           <Feature p={p} index={0} heading="h1" />
         </section>
       )}

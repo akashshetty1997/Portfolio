@@ -110,7 +110,8 @@ export default config({
         }),
         sections: fields.object(
           {
-            work: fields.checkbox({ label: 'Things I’ve built', defaultValue: true }),
+            experience: fields.checkbox({ label: 'Work (jobs, from Experience)', defaultValue: true }),
+            work: fields.checkbox({ label: 'Projects (Things I’ve built)', defaultValue: true }),
             openSource: fields.checkbox({ label: 'Open-source contributions', defaultValue: true }),
             about: fields.checkbox({ label: 'About', defaultValue: true }),
             writing: fields.checkbox({ label: 'Writing (also hidden while no post is published)', defaultValue: true }),

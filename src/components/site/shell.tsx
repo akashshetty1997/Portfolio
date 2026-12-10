@@ -11,7 +11,7 @@ export async function Shell({ children, ember = false }: { children: React.React
   return (
     <>
       <div className="wrap">
-        <Nav name={site.name} work={on.work} about={on.about} blog={on.writing && posts.length > 0} home={false} />
+        <Nav name={site.name} jobs={on.experience} work={on.work} about={on.about} blog={on.writing && posts.length > 0} home={false} />
         <main id="top">{children}</main>
         <Footer name={site.name} guide={false} />
       </div>

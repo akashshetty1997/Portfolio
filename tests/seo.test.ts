@@ -30,7 +30,7 @@ test('sitemap: published and visible only; no drafts, hidden or link-only projec
   const urls = (await sitemapEntries(fixture)).map((e) => e.url);
   assert.ok(urls.includes('https://www.iamakashshetty.com/'));
   assert.ok(urls.includes('https://www.iamakashshetty.com/blog/published-one'));
-  assert.ok(urls.includes('https://www.iamakashshetty.com/work/alpha'));
+  assert.ok(urls.includes('https://www.iamakashshetty.com/projects/alpha'));
   assert.ok(!urls.some((u) => u.includes('draft-post')), 'draft');
   assert.ok(!urls.some((u) => u.includes('gamma')), 'hidden');
 });
@@ -38,8 +38,8 @@ test('sitemap: published and visible only; no drafts, hidden or link-only projec
 test('sitemap: zero posts means no /blog entry', async () => {
   const urls = (await sitemapEntries(real)).map((e) => e.url);
   assert.ok(!urls.some((u) => u.includes('/blog')));
-  assert.ok(urls.includes('https://www.iamakashshetty.com/work/fitlens-ai'));
-  assert.ok(!urls.includes('https://www.iamakashshetty.com/work/fleetdoc'), 'link-only project has no page');
+  assert.ok(urls.includes('https://www.iamakashshetty.com/projects/fitlens-ai'));
+  assert.ok(!urls.includes('https://www.iamakashshetty.com/projects/fleetdoc'), 'link-only project has no page');
 });
 
 test('rss: published posts only; empty channel without posts', async () => {

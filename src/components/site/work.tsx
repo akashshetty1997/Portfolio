@@ -1,4 +1,4 @@
-import type { Project, Video } from '@/lib/content';
+import { hasPage, type Project, type Video } from '@/lib/content';
 import { Img, ext } from './img';
 
 const PHONES = [
@@ -79,28 +79,30 @@ export function Feature({ p, index, line, heading = 'h3' }: { p: Project; index:
 }
 
 function Row({ p }: { p: Project }) {
-  const href = p.links.website ?? p.links.repo ?? p.links.appStore ?? p.links.googlePlay;
+  const page = hasPage(p) && !p.featured; // featured rows keep their outside link, as before
+  const href = page ? `/projects/${p.slug}` : p.links.website ?? p.links.repo ?? p.links.appStore ?? p.links.googlePlay;
   const inner = (
     <>
-      <span className="mini app" data-p={p.slug}><span className="lg">{p.logo && <Img src={p.logo} />}</span></span>
+      <span className="mini app" data-p={p.slug}><span className="lg">{p.logo ? <Img src={p.logo} /> : <b className="ini" aria-hidden="true">{p.title[0]}</b>}</span></span>
       <span><h3 className="d">{p.title}</h3>{p.oneLiner && <span className="mut">{p.oneLiner}</span>}</span>
       <span className="go" aria-hidden="true">→</span>
     </>
   );
-  return href ? <a className="row" id={p.slug} href={href} {...ext}>{inner}</a> : <div className="row" id={p.slug}>{inner}</div>;
+  if (!href) return <div className="row" id={p.slug}>{inner}</div>;
+  return <a className="row" id={p.slug} href={href} {...(page ? {} : ext)}>{inner}</a>;
 }
 
 export function Work({ featured, also, line }: { featured: Project[]; also: Project[]; line: string }) {
   const blocks = featured.filter((p) => p.screens.length > 0);
-  const rows = featured.filter((p) => p.screens.length === 0);
-  const extra = also.flatMap((p) => {
+  const rows = [...featured.filter((p) => p.screens.length === 0), ...also.filter((p) => p.oneLiner)];
+  const extra = also.filter((p) => !p.oneLiner).flatMap((p) => {
     const href = p.links.website ?? p.links.repo ?? p.links.appStore ?? p.links.googlePlay;
     return href ? [{ title: p.title, href }] : [];
   });
   return (
-    <section id="work" aria-labelledby="work-h">
-      <p className="eyebrow">Selected work</p>
-      <h2 id="work-h" className="d">Things I’ve built.</h2>
+    <section id="projects" aria-labelledby="projects-h">
+      <p className="eyebrow">Projects</p>
+      <h2 id="projects-h" className="d">Things I’ve built.</h2>
       {blocks.map((p, i) => <Feature key={p.slug} p={p} index={i} line={line} />)}
       {rows.length > 0 && <div className="rows">{rows.map((p) => <Row key={p.slug} p={p} />)}</div>}
       {extra.length > 0 && (

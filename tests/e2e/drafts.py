@@ -23,15 +23,15 @@ def check(ok, msg):
         fails.append(msg)
 
 
-for path in ['/blog/draft-post', '/media/posts/draft-post/cover.png', '/work/gamma', '/media/projects/gamma/logo.png',
-             '/media/../content/posts/draft-post.mdoc', '/media/%2e%2e/posts/draft-post.mdoc', '/work/no-such-project']:
+for path in ['/blog/draft-post', '/media/posts/draft-post/cover.png', '/projects/gamma', '/media/projects/gamma/logo.png',
+             '/media/../content/posts/draft-post.mdoc', '/media/%2e%2e/posts/draft-post.mdoc', '/projects/no-such-project']:
     check(status(path)[0] == 404, f'404 {path}')
-for path in ['/blog/published-one', '/blog/published-two', '/media/posts/published-one/inline.png', '/work/alpha']:
+for path in ['/blog/published-one', '/blog/published-two', '/media/posts/published-one/inline.png', '/projects/alpha']:
     check(status(path)[0] == 200, f'200 {path}')
 
 for path in ['/sitemap.xml', '/blog/feed.xml', '/llms.txt', '/blog', '/']:
     s, _, body = status(path)
-    check('draft-post' not in body and 'Draft post' not in body and '/work/gamma' not in body, f'no draft or hidden entry in {path}')
+    check('draft-post' not in body and 'Draft post' not in body and '/projects/gamma' not in body, f'no draft or hidden entry in {path}')
 
 s, h, _ = status('/media/projects/alpha/logo.png')
 check("default-src 'none'" in (h.get('content-security-policy') or ''), 'media responses carry a locked-down CSP')
@@ -56,7 +56,7 @@ check(s == 200 and 'sandbox' not in (h.get('content-security-policy') or ''), 'r
 s, h, _ = status('/media/projects/alpha/logo.png')
 check('sandbox' in (h.get('content-security-policy') or ''), 'other media stay sandboxed')
 
-s, _, beta = status('/work/beta')
+s, _, beta = status('/projects/beta')
 check(s == 200 and 'class="stage' not in beta, 'a project page without screens has no empty stage panel')
 s, h, _ = status('/')
 check(h.get('x-content-type-options') == 'nosniff' and h.get('referrer-policy') == 'strict-origin-when-cross-origin', 'security headers on /')

@@ -5,7 +5,7 @@ tour:
   - label: Who is Akash?
     target: '#about'
   - label: What has he built?
-    target: '#work'
+    target: '#projects'
   - label: What is he working on now?
     target: '#fitlens-ai'
   - label: How can I reach him?

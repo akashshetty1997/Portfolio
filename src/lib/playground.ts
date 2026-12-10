@@ -22,17 +22,13 @@ export function init(): () => void {
 
   /* ---------- Sound: synthesised with Web Audio, off by default, starts only from a click ---------- */
   const Sound = (() => {
-    const SCALE = [0, 2, 4, 7, 9, 12], hz = (st: number) => 196 * 2 ** (st / 12); // G major pentatonic
-    let ctx: AudioContext | undefined, master: GainNode, pad: BiquadFilterNode, timer: number | undefined;
-    let enabled = false, music = false, held = false, wasMusic = false;
+    const hz = (st: number) => 196 * 2 ** (st / 12); // semitones above G3
+    let ctx: AudioContext | undefined, master: GainNode;
+    let enabled = false, held = false;
     function setup() {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const c = (ctx = new AC());
       master = c.createGain(); master.gain.value = 0; master.connect(c.destination);
-      pad = c.createBiquadFilter(); pad.type = 'lowpass'; pad.frequency.value = 900;
-      const padVol = c.createGain(); padVol.gain.value = 0.16; pad.connect(padVol).connect(master);
-      const lfo = c.createOscillator(), depth = c.createGain();
-      lfo.frequency.value = 0.08; depth.gain.value = 500; lfo.connect(depth).connect(pad.frequency); lfo.start();
     }
     function blip(f: number, len = 0.12, vol = 0.2, type: OscillatorType = 'sine', at = 0) {
       if (!enabled || !ctx || held) return;
@@ -40,17 +36,6 @@ export function init(): () => void {
       o.type = type; o.frequency.setValueAtTime(f, t);
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
-    }
-    function padNote() { // one slow detuned chord tone plus, sometimes, a soft music-box note
-      if (!ctx) return;
-      const t = ctx.currentTime, len = 9, f = hz(SCALE[(Math.random() * SCALE.length) | 0] - 12);
-      const env = ctx.createGain(); env.connect(pad);
-      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.3, t + 3); env.gain.linearRampToValueAtTime(0, t + len);
-      for (const [type, cents] of [['sawtooth', -8], ['triangle', 0], ['sawtooth', 8]] as const) {
-        const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = cents;
-        o.connect(env); o.start(t); o.stop(t + len);
-      }
-      if (Math.random() < 0.7) blip(hz(SCALE[(Math.random() * SCALE.length) | 0] + 12), 1.8, 0.035, 'sine', 1.2);
     }
     function fade(to: number, sec = 0.6) {
       if (!ctx) return;
@@ -64,26 +49,22 @@ export function init(): () => void {
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
     }
-    function setMusic(v: boolean) { music = v && enabled; clearInterval(timer); if (music) { padNote(); timer = window.setInterval(padNote, 4500); } }
     function hold(v: boolean) { // silence everything while a video plays, restore after
       if (v === held) return; held = v;
-      if (!ctx || !enabled) return;
-      if (v) { wasMusic = music; setMusic(false); fade(0, 0.3); } else { fade(0.8); if (wasMusic) setMusic(true); }
+      if (ctx && enabled) fade(v ? 0 : 0.8, 0.3);
     }
-    function set(v: boolean) { // click handlers only
+    function set(v: boolean) { // user gestures only (audio needs one)
       enabled = v;
       if (v) { if (!ctx) setup(); ctx!.resume(); fade(0.8); }
-      else if (ctx) { setMusic(false); fade(0, 0.4); later(() => { if (!enabled) ctx?.suspend(); }, 450); }
+      else if (ctx) { fade(0, 0.4); later(() => { if (!enabled) ctx?.suspend(); }, 450); }
     }
     on(document, 'visibilitychange', () => {
-      if (!ctx || !enabled) return;
-      if (document.hidden) { clearInterval(timer); ctx.suspend(); }
-      else { ctx.resume(); if (music) timer = window.setInterval(padNote, 4500); }
+      if (ctx && enabled) document.hidden ? ctx.suspend() : ctx.resume();
     });
     return {
-      set, setMusic, hold,
-      close: () => { clearInterval(timer); ctx?.close(); },
-      get on() { return enabled; }, get music() { return music; },
+      set, hold,
+      close: () => { ctx?.close(); },
+      get on() { return enabled; },
       jump: () => sweep(260, 640, 0.22, 0.06, 'triangle'),
       land: () => { sweep(190, 70, 0.16, 0.16); blip(hz(19), 0.05, 0.03, 'triangle', 0.02); },
       tap: (n = 0) => blip(hz(12 + n), 0.16, 0.16, 'triangle'),
@@ -93,22 +74,23 @@ export function init(): () => void {
     };
   })();
 
-  const snd = $('.snd'), mus = $('.mus');
+  // Sound is on unless the visitor turned it off. Browsers allow audio only after a gesture,
+  // so it starts on the first click, tap or key press anywhere ("pending" until then).
+  const snd = $('.snd');
+  let pending = read('sound') !== 'off';
   function paintSound() {
-    if (!snd || !mus) return;
-    snd.setAttribute('aria-pressed', String(Sound.on)); snd.lastElementChild!.textContent = Sound.on ? 'Sound on' : 'Sound off';
-    mus.hidden = !Sound.on; mus.setAttribute('aria-pressed', String(Sound.music)); mus.lastElementChild!.textContent = Sound.music ? 'Music on' : 'Music off';
+    if (!snd) return;
+    const v = Sound.on || pending;
+    snd.setAttribute('aria-pressed', String(v)); snd.lastElementChild!.textContent = v ? 'Sound on' : 'Sound off';
   }
-  if (snd && mus) {
-    on(snd, 'click', () => { Sound.set(!Sound.on); store('sound', Sound.on ? 'on' : 'off'); if (!Sound.on) store('music', 'off'); paintSound(); Sound.chime(); });
-    on(mus, 'click', () => { Sound.setMusic(!Sound.music); store('music', Sound.music ? 'on' : 'off'); paintSound(); });
-    if (read('sound') === 'on') { // a remembered choice resumes on the first click anywhere (audio needs a gesture)
-      snd.lastElementChild!.textContent = 'Sound on';
-      on(window, 'pointerdown', (e: PointerEvent) => {
-        if ((e.target as Element).closest('.snd')) return;
-        Sound.set(true); if (read('music') === 'on') Sound.setMusic(true); paintSound();
-      }, { once: true, capture: true });
-    }
+  if (snd) {
+    on(snd, 'click', () => { const v = !(Sound.on || pending); pending = false; Sound.set(v); store('sound', v ? 'on' : 'off'); paintSound(); Sound.chime(); });
+    const start = (e: Event) => {
+      if (!pending || (e.target as Element).closest?.('.snd')) return;
+      pending = false; Sound.set(true); paintSound();
+    };
+    on(window, 'pointerdown', start, { capture: true });
+    on(window, 'keydown', start, { capture: true });
   }
 
   /* ---------- Parallax: one rAF per frame, transforms only, via the independent `translate` property ---------- */
@@ -211,11 +193,16 @@ export function init(): () => void {
     if (!said.has(l)) { said.add(l); say(l.dataset.say); }
     rest();
   }
-  function dropIn(l: El, dizzy: boolean) { // drop in from the top of the screen; after a very fast scroll, wobble and say so
+  // enter from the side of the screen his old stop left by: scrolling down he drops from the top,
+  // scrolling up he leaps up from the bottom edge. After a very fast scroll, wobble and say so.
+  function dropIn(l: El, dizzy: boolean, fromBelow: boolean) {
     busy = true; place(l);
-    const fall = -(spot(l).y - scrollY + E!.offsetHeight);
+    const y = spot(l).y - scrollY, h = E!.offsetHeight;
+    const kf: Keyframe[] = fromBelow
+      ? [{ transform: `translateY(${Math.max(innerHeight - y, h)}px)` }, { transform: 'translateY(-70px) scale(.92,1.1)', offset: 0.6 }, { transform: 'translateY(0) scale(1.16,.82)', offset: 0.88 }, { transform: 'none' }]
+      : [{ transform: `translateY(${-(y + h)}px)` }, { transform: 'translateY(0) scale(1.18,.8)', offset: 0.8 }, { transform: 'none' }];
     E!.dataset.pose = 'jump';
-    E!.animate([{ transform: `translateY(${fall}px)` }, { transform: 'translateY(0) scale(1.18,.8)', offset: 0.8 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.5,0,.7,1)' }).onfinish = () => {
+    E!.animate(kf, { duration: fromBelow ? 640 : 520, easing: fromBelow ? 'cubic-bezier(.2,.7,.4,1)' : 'cubic-bezier(.5,0,.7,1)' }).onfinish = () => {
       Sound.land(); busy = false; land(l);
       if (dizzy) { E!.classList.add('dizzy'); say(E!.dataset.dizzy, 1800); later(() => E!.classList.remove('dizzy'), 1300); }
       const w = want; want = null; if (w && w !== l) later(() => jumpTo(w), 300);
@@ -228,7 +215,7 @@ export function init(): () => void {
     E.classList.remove('talk', 'sleep', 'dizzy');
     if (lite()) { land(l); return; } // no travel in lite or reduced-motion mode
     const top = cur.getBoundingClientRect().top;
-    if (fast || top < -E.offsetHeight || top > innerHeight + E.offsetHeight) { dropIn(l, fast); return; } // an arc from off screen would be invisible
+    if (fast || top < -E.offsetHeight || top > innerHeight + E.offsetHeight) { dropIn(l, fast, top > innerHeight / 2); return; } // an arc from off screen would be invisible
     busy = true;
     const a = spot(cur), b = spot(l), dx = a.x - b.x, dy = a.y - b.y, dist = Math.hypot(dx, dy);
     const dur = Math.min(1300, 640 + dist * 0.22), lift = Math.min(240, 80 + dist * 0.1);
@@ -251,13 +238,13 @@ export function init(): () => void {
   }
   // the landing point nearest the middle of the screen, once scrolling settles
   function pick() {
-    const vh = innerHeight; let best: El | null = null, bd = Infinity;
+    const vh = innerHeight; let best: El | null = null, bd = Infinity, near: El | null = null, nd = Infinity;
     for (const l of lands) {
-      const y = l.getBoundingClientRect().top;
-      if (y < vh * 0.18 || y > vh * 0.95) continue;
-      const d = Math.abs(y - vh * 0.55); if (d < bd) { bd = d; best = l; }
+      const y = l.getBoundingClientRect().top, d = Math.abs(y - vh * 0.55);
+      if (y >= vh * 0.18 && y <= vh * 0.95) { if (d < bd) { bd = d; best = l; } }
+      else if (d < nd) { nd = d; near = l; } // nothing in the band (hero ledge low or below the fold): the closest stop
     }
-    return best;
+    return best || near;
   }
 
   if (E && ES && lands.length) {
@@ -276,19 +263,41 @@ export function init(): () => void {
     if (details) on(details, 'toggle', () => cur && !busy && place(cur));
     on(window, 'load', () => cur && !busy && place(cur));
 
-    // entrance: Ember peeks up from the ledge asleep, wakes with a hop and greets; then the tour bubble pops
+    // Loading screen (home only, never in lite/reduced motion): Ember asleep mid-screen, wakes and greets,
+    // then jumps down to the hero ledge. Any click, key or scroll skips it. Elsewhere: he peeks up from the ledge.
+    const boot = $('#boot'), popTour = (ms: number) => later(() => bubble?.classList.add('up'), ms);
+    const useBoot = !!boot && !lite() && !H.classList.contains('no-guide');
+    if (boot && !useBoot) boot.remove();
     later(() => {
       land(pick() || lands[0]); E.classList.add('in');
-      const hi = E.dataset.greeting, talk = hi ? 1800 : 0;
-      if (lite()) { say(hi, talk); later(() => bubble?.classList.add('up'), talk); return; }
-      E.classList.add('sleep');
-      E.animate([{ transform: 'translateY(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.3,1)' });
-      later(() => {
-        if (!E.classList.contains('sleep')) { bubble?.classList.add('up'); return; } // already woken by a click or a scroll
-        rest(); ES.classList.remove('hop'); void ES.getBoundingClientRect(); ES.classList.add('hop'); Sound.chirp();
-        say(hi, talk); later(() => bubble?.classList.add('up'), talk + 200);
-      }, 1500);
-    }, lite() ? 0 : 600);
+      if (lite()) { const hi = E.dataset.greeting; say(hi, hi ? 1800 : 0); popTour(hi ? 1800 : 0); return; }
+      if (!useBoot) {
+        E.animate([{ transform: 'translateY(34px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.3,1)' });
+        popTour(700); return;
+      }
+      const pose = E.dataset.pose!;
+      E.classList.add('booting', 'sleep'); E.dataset.pose = 'sit';
+      const wakeT = later(() => {
+        E.classList.remove('sleep'); boot!.classList.add('awake');
+        ES.classList.remove('hop'); void ES.getBoundingClientRect(); ES.classList.add('hop'); Sound.chirp();
+      }, 1100);
+      let over = false;
+      const end = () => {
+        if (over) return; over = true; clearTimeout(wakeT);
+        const a = E.getBoundingClientRect();
+        E.classList.remove('booting', 'sleep'); E.dataset.pose = pose; boot!.classList.add('out');
+        const b = E.getBoundingClientRect(), dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.bottom - b.bottom, s = a.width / b.width;
+        E.animate([
+          { transform: `translate(${dx}px,${dy}px) scale(${s})` },
+          { transform: `translate(${dx / 2}px,${dy / 2 - 140}px) scale(${(s + 1) / 2},${(s + 1) / 2 + 0.06})`, offset: 0.5 },
+          { transform: 'scale(1.16,.82)', offset: 0.9 }, { transform: 'none' },
+        ], { duration: 820, easing: 'ease-in-out' });
+        Sound.jump(); later(() => Sound.land(), 720);
+        later(() => boot!.remove(), 600); popTour(1000); rest();
+      };
+      later(end, 2600);
+      for (const t of ['pointerdown', 'keydown', 'wheel', 'touchstart']) on(window, t, end, { passive: true });
+    }, lite() || useBoot ? 0 : 600);
 
     // click Ember: a hop; three quick clicks: a spin and a secret line
     let clicks = 0, last = 0;
@@ -355,7 +364,7 @@ export function init(): () => void {
   const lt = $('.litet');
   const paintLite = () => { if (!lt) return; lt.setAttribute('aria-pressed', String(lite())); lt.textContent = 'Lite mode: ' + (lite() ? 'on' : 'off'); };
   if (lt) on(lt, 'click', () => { H.classList.toggle('lite'); store('lite', lite() ? '1' : '0'); paintLite(); measure(); });
-  paintLite(); paintSound(); if (read('sound') === 'on' && snd) snd.lastElementChild!.textContent = 'Sound on';
+  paintLite(); paintSound();
 
   return () => {
     ac.abort();

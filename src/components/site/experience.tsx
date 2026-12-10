@@ -1,0 +1,25 @@
+import type { Role } from '@/lib/content';
+
+// Work = jobs (from the Experience entries). Projects are a separate section.
+export function Experience({ roles }: { roles: Role[] }) {
+  return (
+    <section id="work" className="jobs-s" aria-labelledby="work-h">
+      <p className="eyebrow">Work</p>
+      <h2 id="work-h" className="d sm">Where I’ve worked.</h2>
+      <ol className="jobs">
+        {roles.map((r) => (
+          <li key={r.slug} className="job">
+            <p className="pm">
+              <b className="cat">{r.org}</b>
+              {(r.start || r.end) && <span>{r.start}{r.start && ' – '}{r.end || 'Present'}</span>}
+            </p>
+            <div>
+              <h3>{r.title}</h3>
+              {r.highlights.length > 0 && <ul className="mut">{r.highlights.map((h) => <li key={h}>{h}</li>)}</ul>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

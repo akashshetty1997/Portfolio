@@ -33,7 +33,7 @@ export async function sitemapEntries(c: Content): Promise<{ url: string; lastMod
   const blog = hasBlog(site, posts);
   return [
     { url: abs('/') },
-    ...projects.filter(hasPage).map((p) => ({ url: abs(`/work/${p.slug}`) })),
+    ...projects.filter(hasPage).map((p) => ({ url: abs(`/projects/${p.slug}`) })),
     ...(blog ? [{ url: abs('/blog'), lastModified: posts[0].publishedAt }] : []),
     ...(blog ? posts.map((p) => ({ url: abs(`/blog/${p.slug}`), lastModified: p.publishedAt })) : []),
   ];
@@ -83,7 +83,7 @@ export async function llmsTxt(c: Content): Promise<string> {
     '',
     '## Projects',
     ...built.map((p) => {
-      const title = hasPage(p) ? `[${p.title}](${abs(`/work/${p.slug}`)})` : p.title;
+      const title = hasPage(p) ? `[${p.title}](${abs(`/projects/${p.slug}`)})` : p.title;
       const role = p.role ? ` Role: ${p.role}${p.current ? ' (current)' : ''}.` : '';
       const links = linkList(p.links);
       const line = p.oneLiner ? `: ${p.oneLiner.replace(/\.$/, '')}` : '';
@@ -162,7 +162,7 @@ export const jsonLd = {
         '@type': 'SoftwareApplication',
         name: p.title,
         description: p.oneLiner,
-        url: abs(`/work/${p.slug}`),
+        url: abs(`/projects/${p.slug}`),
         ...(p.logo && { image: abs(p.logo) }),
         ...(os && { operatingSystem: os, applicationCategory: 'MobileApplication' }),
         sameAs: [p.links.website, p.links.appStore, p.links.googlePlay, p.links.repo].filter(Boolean),

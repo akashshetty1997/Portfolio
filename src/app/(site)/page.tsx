@@ -9,7 +9,8 @@ import { Writing } from '@/components/site/writing';
 import { Playground } from '@/components/site/playground';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/site/json-ld';
-import { careerPath, getEducation, getMascot, getPosts, getProjects, getSite, getSkills, latestPosts } from '@/lib/content';
+import { Experience } from '@/components/site/experience';
+import { careerPath, getEducation, getExperience, getMascot, getPosts, getProjects, getSite, getSkills, latestPosts } from '@/lib/content';
 import { hasBlog, jsonLd } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,10 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [site, mascot, projects, posts, path, education, skills] = await Promise.all([
-    getSite(), getMascot(), getProjects(), getPosts(), careerPath(), getEducation(), getSkills(),
+  const [site, mascot, projects, posts, path, education, skills, roles] = await Promise.all([
+    getSite(), getMascot(), getProjects(), getPosts(), careerPath(), getEducation(), getSkills(), getExperience(),
   ]);
   const on = site.sections;
+  const jobs = on.experience && roles.length > 0;
   const featured = projects.filter((p) => p.featured);
   const also = projects.filter((p) => !p.featured && p.kind !== 'open-source');
   const oss = projects.filter((p) => p.kind === 'open-source');
@@ -32,8 +34,9 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={jsonLd.profilePage(site, education, skills)} />
+      {on.guide && <div id="boot" aria-hidden="true"><p className="boot-hi">{mascot.greeting}</p></div>}
       <div className="wrap">
-        <Nav name={site.name} work={on.work} about={on.about} blog={writing.length > 0} />
+        <Nav name={site.name} jobs={jobs} work={on.work} about={on.about} blog={writing.length > 0} />
         <main id="top">
           <Hero
             firstName={site.name.split(' ')[0]}
@@ -44,6 +47,7 @@ export default async function Home() {
             featured={featured}
             prompt={on.guide ? mascot.prompt : null}
           />
+          {jobs && <Experience roles={roles} />}
           {on.work && <Work featured={featured} also={also} line={l.work} />}
           {on.openSource && oss.length > 0 && <OpenSource projects={oss} line={l.openSource} />}
           {on.about && <About about={site.about} path={path} line={l.about} />}

@@ -36,14 +36,26 @@ with sync_playwright() as p:
         check(not hit, f'tour bubble clears every hero logo and label at {w}px')
         bp.close()
 
-    # Load: Ember arrives asleep, wakes, greets; the tour bubble waits for the greeting.
+    # Loading screen: Ember asleep in the middle, wakes, greets, then jumps to the hero; the tour bubble comes last.
     wp = b.new_page(viewport={'width': 1440, 'height': 900})
     wp.goto(base, wait_until='domcontentloaded'); wp.wait_for_selector('#ember.in', timeout=4000)
-    check(wp.evaluate("document.querySelector('#ember').classList.contains('sleep')"), 'Ember arrives asleep')
-    greeting = wp.evaluate("document.querySelector('#ember').dataset.greeting")
-    wp.wait_for_function("g => { const e = document.querySelector('#ember'); return e.classList.contains('talk') && e.querySelector('.say-b').textContent === g; }", arg=greeting, timeout=4000)
+    check(wp.evaluate("!!document.querySelector('#boot') && getComputedStyle(document.querySelector('#boot')).display !== 'none'"), 'loading screen shows on load')
+    check(wp.evaluate("['booting', 'sleep'].every((c) => document.querySelector('#ember').classList.contains(c))"), 'Ember is asleep on the loading screen')
+    greeting = wp.evaluate("document.querySelector('.boot-hi').textContent")
+    wp.wait_for_selector('#boot.awake', timeout=3000)
     check(not wp.evaluate("document.querySelector('#ember').classList.contains('sleep')"), f'Ember wakes up and says "{greeting}"')
-    check(not wp.evaluate("document.querySelector('.bubble').classList.contains('up')"), 'tour bubble waits for the greeting')
+    check(not wp.evaluate("document.querySelector('.bubble').classList.contains('up')"), 'tour bubble waits for the loading screen')
+    wp.wait_for_function("!document.querySelector('#boot')", timeout=4000)
+    check(not wp.evaluate("document.querySelector('#ember').classList.contains('booting')"), 'loading screen ends and Ember is back at the hero')
+    sk = b.new_page(viewport={'width': 1440, 'height': 900})
+    sk.goto(base, wait_until='domcontentloaded'); sk.wait_for_selector('#ember.booting', timeout=4000)
+    sk.mouse.click(700, 450); sk.wait_for_timeout(900)
+    check(sk.evaluate("!document.querySelector('#boot')"), 'a click skips the loading screen')
+    sk.close()
+    rm = b.new_page(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+    rm.goto(base, wait_until='networkidle')
+    check(rm.evaluate("!document.querySelector('#boot') || getComputedStyle(document.querySelector('#boot')).display === 'none'"), 'reduced motion: no loading screen')
+    rm.close()
     # Fast scroll: Ember drops in where you stop, dizzy, and is on screen.
     wp.wait_for_selector('.bubble.up', timeout=6000)
     wp.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
@@ -51,6 +63,28 @@ with sync_playwright() as p:
     vis = wp.evaluate("(() => { const r = document.querySelector('#ember').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })()")
     check(vis, 'fast scroll: Ember drops in dizzy and stays visible')
     wp.close()
+
+    # Bottom to top, on shorter screens too: Ember must end up on screen at the top.
+    on_screen = "(() => { const r = document.querySelector('#ember').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })()"
+    for vw, vh in [(1440, 900), (1280, 720), (1366, 650), (390, 700)]:
+        up = b.new_page(viewport={'width': vw, 'height': vh})
+        # record where each Ember drop-in starts (first keyframe's translateY)
+        up.add_init_script("""const a = Element.prototype.animate; window.__drops = [];
+          Element.prototype.animate = function (kf, o) { const t = Array.isArray(kf) && kf[0] && kf[0].transform;
+            if (this.id === 'ember' && /^translateY\\(/.test(t || '')) __drops.push(parseFloat(t.slice(11))); return a.call(this, kf, o); };""")
+        up.goto(base, wait_until='networkidle'); up.wait_for_selector('.bubble.up', timeout=6000)
+        up.evaluate("scrollTo(0, document.documentElement.scrollHeight)"); up.wait_for_timeout(2500)
+        up.evaluate("__drops = []")
+        up.mouse.move(vw / 2, vh / 2)
+        for _ in range(40):  # wheel back up like a person would
+            up.mouse.wheel(0, -400); up.wait_for_timeout(40)
+        up.wait_for_timeout(2500)
+        # On phones the hero ledge is below the first screen; there Ember must be back on it (as on load).
+        home = up.evaluate("document.querySelector('#ember').dataset.pose") == 'peek'
+        check(up.evaluate('scrollY') == 0 and (up.evaluate(on_screen) if vw > 860 else home), f'{vw}x{vh}: Ember is back at the hero after scrolling to the top')
+        drops = up.evaluate('__drops')
+        check(all(d > 0 for d in drops), f'{vw}x{vh}: scrolling up, Ember comes up from below, never falls from the top {drops}')
+        up.close()
 
     ctx = b.new_context(viewport={'width': 1440, 'height': 900})
     ctx.add_init_script(COUNT_AUDIO)
@@ -60,11 +94,17 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)[:160]))
     pg.goto(base, wait_until='networkidle'); pg.wait_for_timeout(2000)
 
+    # Sound is on by default, but browsers allow audio only after a gesture: nothing plays before the first click.
     check(pg.evaluate('window.__ac.length') == 0, 'no AudioContext before a click')
+    check(pg.get_attribute('.snd', 'aria-pressed') == 'true', 'Sound is on by default')
+    check(pg.locator('.mus').count() == 0, 'no music button')
+    pg.mouse.click(5, 450); pg.wait_for_timeout(300)  # first click anywhere
+    check(pg.evaluate("window.__ac.length === 1 && window.__ac[0].state === 'running'"), 'AudioContext running after the first click anywhere')
     pg.click('.snd'); pg.wait_for_timeout(300)
-    check(pg.evaluate("window.__ac.length === 1 && window.__ac[0].state === 'running'"), 'AudioContext running after the Sound toggle')
-    check(pg.get_attribute('.snd', 'aria-pressed') == 'true', 'Sound toggle reports aria-pressed=true')
-    pg.click('.snd')
+    check(pg.get_attribute('.snd', 'aria-pressed') == 'false', 'Sound toggle turns sound off')
+    pg.reload(wait_until='networkidle')
+    check(pg.get_attribute('.snd', 'aria-pressed') == 'false', 'Sound off is remembered after a reload')
+    pg.evaluate("localStorage.removeItem('sound')")
 
     check(pg.evaluate("document.querySelector('#ember').classList.contains('in')"), 'Ember entered')
     pg.wait_for_selector('.bubble.up', timeout=6000)
@@ -86,9 +126,10 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     check(pg.locator('#vid iframe').count() == 0, 'video iframe removed on close')
 
-    pg.evaluate("document.querySelector('.feat:nth-of-type(2) .vid, .feat.rev .vid').click()"); pg.wait_for_timeout(300)
-    check(not pg.evaluate("document.querySelector('#vid').classList.contains('tall')"), 'horizontal video uses the wide modal')
-    pg.click('#vid .x'); pg.wait_for_timeout(200)
+    if pg.evaluate("!!document.querySelector('.feat.rev .vid')"):  # only while a second (wide) video is shown
+        pg.evaluate("document.querySelector('.feat.rev .vid').click()"); pg.wait_for_timeout(300)
+        check(not pg.evaluate("document.querySelector('#vid').classList.contains('tall')"), 'horizontal video uses the wide modal')
+        pg.click('#vid .x'); pg.wait_for_timeout(200)
 
     check(not errors, f'no console errors {errors[:3]}')
     ctx.close()

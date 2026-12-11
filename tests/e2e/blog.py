@@ -68,6 +68,11 @@ with sync_playwright() as p:
     rd.get_by_role('button', name='Clean retest').click()
     check(rd.locator('.rd-row').count() == 3 and rd.get_by_role('button', name='Clean retest').get_attribute('aria-pressed') == 'true', 'retest shows three builds')
 
+    check(pg.locator('.hero-phone img').count() == 2 and all(pg.locator('.hero-phone img').nth(k).evaluate('i => i.complete && i.naturalWidth > 0') for k in range(2)), 'hero shows both real screens')
+    check(pg.evaluate('[...document.querySelectorAll(".chips a, .hero-cta")].every(a => document.getElementById(a.getAttribute("href").slice(1)))'), 'every hero link lands on a section')
+    card = pg.request.get(base + path + '/og.png')
+    check(card.ok and card.headers['content-type'] == 'image/png', 'generated share card renders')
+    check(pg.locator('link[rel=icon][type="image/svg+xml"]').count() == 1, 'site favicon is linked')
     check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'no horizontal overflow at 390px')
     check(not errors, f'no page errors {errors}')
 

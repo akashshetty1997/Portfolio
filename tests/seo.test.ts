@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { contentAt } from '../src/lib/content.ts';
-import { crawlerRules, llmsTxt, rssFeed, serializeJsonLd, sitemapEntries } from '../src/lib/seo.ts';
+import { crawlerRules, llmsTxt, postImage, rssFeed, serializeJsonLd, sitemapEntries } from '../src/lib/seo.ts';
 
 const fixture = contentAt(new URL('./fixtures/ok', import.meta.url).pathname);
 const real = contentAt(new URL('..', import.meta.url).pathname);
@@ -66,4 +66,11 @@ test('llms.txt: no doubled periods, and personal entries are not called products
 
 test('serializeJsonLd escapes < so content cannot close the script tag', () => {
   assert.doesNotMatch(serializeJsonLd({ name: '</script><script>alert(1)</script>' }), /<\/script>/);
+});
+
+test('postImage: a hand-made share image wins, then the cover, then the generated card', () => {
+  const p = { slug: 'hello', cover: null, seo: { title: '', description: '', ogImage: null } };
+  assert.equal(postImage(p), '/blog/hello/og.png');
+  assert.equal(postImage({ ...p, cover: '/media/posts/hello/cover.webp' }), '/media/posts/hello/cover.webp');
+  assert.equal(postImage({ ...p, cover: '/c.webp', seo: { ...p.seo, ogImage: '/s.png' } }), '/s.png');
 });

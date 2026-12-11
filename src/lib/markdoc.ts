@@ -70,6 +70,10 @@ export async function prepareBody(node: Node, root?: string): Promise<Renderable
       const { content = '', language = '' } = n.attributes;
       jobs.push(highlight(content.replace(/\n$/, ''), language).then((html) => { n.attributes = { html }; n.children = []; }));
     }
+    if ((n.name === 'h2' || n.name === 'h3') && !n.attributes.id) {
+      const text = (c: RenderableTreeNode): string => (typeof c === 'string' ? c : Tag.isTag(c) ? c.children.map(text).join('') : '');
+      n.attributes.id = text(n).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
     if (n.name === 'Image' && typeof n.attributes.src === 'string' && n.attributes.src.startsWith('/media/')) {
       Object.assign(n.attributes, imageSize(n.attributes.src, root));
     }

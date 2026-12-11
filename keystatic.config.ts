@@ -331,6 +331,22 @@ export default config({
           description: fields.text({ label: 'SEO description', multiline: true, ...max(160) }),
           ogImage: fields.image({ label: 'Share image (1200×630)', ...media('posts') }),
         }),
+        hero: fields.object(
+          {
+            hook: fields.text({ label: 'Hook (one line under the subtitle)', ...max(140) }),
+            tag: fields.text({ label: 'Label above the screens', defaultValue: 'Real screens' }),
+            before: fields.image({ label: 'Before screen', ...media('posts') }),
+            beforeLabel: fields.text({ label: 'Before caption' }),
+            after: fields.image({ label: 'After screen', ...media('posts') }),
+            afterLabel: fields.text({ label: 'After caption' }),
+            chips: fields.array(fields.object({ text: fields.text({ label: 'Text' }), href: fields.text({ label: 'Link (e.g. #section-id)' }) }), {
+              label: 'What changed (links to sections)',
+              itemLabel: (p) => p.fields.text.value,
+            }),
+            cta: fields.object({ label: fields.text({ label: 'Button text' }), href: fields.text({ label: 'Button link' }) }, { label: 'Button' }),
+          },
+          { label: 'Hero (optional: shows before/after screens beside the title)' },
+        ),
         body: markdoc('posts'),
       },
     }),

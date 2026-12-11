@@ -84,3 +84,9 @@ test('an invalid block fails the build instead of rendering a broken demo', asyn
   await assert.rejects(prepareBody(Markdoc.parse('{% demo kind="threads" /%}'), root), /kind/);
   await assert.rejects(prepareBody(Markdoc.parse('{% frames title="F" after=["/b.webp"] /%}'), root), /before/);
 });
+
+test('h2 and h3 headings get stable ids so a page can link to its sections', async () => {
+  const tree = await prepareBody(Markdoc.parse("## The benchmark that said I'd made things worse\n\n### Swipe-back: a [spring](https://x.dev)"), root);
+  assert.equal(find(tree, 'h2')[0].attributes.id, 'the-benchmark-that-said-id-made-things-worse');
+  assert.equal(find(tree, 'h3')[0].attributes.id, 'swipe-back-a-spring');
+});

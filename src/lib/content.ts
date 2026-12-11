@@ -46,6 +46,10 @@ export type Post = {
   cover: string | null;
   coverAlt: string;
   seo: { title: string; description: string; ogImage: string | null };
+  hero: {
+    hook: string; tag: string; before: string | null; beforeLabel: string; after: string | null; afterLabel: string;
+    chips: { text: string; href: string }[]; cta: { label: string; href: string };
+  };
   readingTime: number;
   body: Body;
 };
@@ -222,6 +226,7 @@ export function contentAt(root: string) {
           cover: e.cover,
           coverAlt: e.coverAlt,
           seo: { ...e.seo },
+          hero: { ...e.hero, chips: e.hero.chips.map((c) => ({ ...c })), cta: { ...e.hero.cta } },
           readingTime: readingTime(textOf(body)),
           body,
         };

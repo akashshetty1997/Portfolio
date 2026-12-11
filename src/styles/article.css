@@ -151,3 +151,29 @@
   .flow li:not(:last-child)::after{content:"↓";right:auto;left:16px;top:calc(100% + 2px)}
   .bars tbody th{width:auto}
 }
+
+/* Post hero: title beside real before/after screens (front matter `hero`). */
+.prose h2,.prose h3{scroll-margin-top:110px}
+.article>header.post-hero{max-width:1120px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"top shots" "end shots";align-content:center;column-gap:clamp(32px,5vw,72px)}
+.ph-top{grid-area:top;align-self:end}.ph-end{grid-area:end}.hero-shots{grid-area:shots;align-self:center}
+.article:has(>header.post-hero){padding-top:clamp(104px,10vw,128px)}
+.post-hero h1.d{font-size:clamp(40px,5.2vw,74px)}
+.article p.hook{margin:22px 0 0;padding-left:14px;border-left:3px solid var(--rust);font:500 clamp(17px,1.4vw,19px)/1.45 var(--dsp);color:var(--ink);text-wrap:pretty}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:26px 0 0}
+.chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:14.5px;text-decoration:none}
+.chips a::after{content:"↓";margin-left:8px;color:var(--rust)}
+.chips a:hover{background:var(--paper-2)}
+.hero-cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;text-decoration:none}
+.hero-shots{background:var(--paper-2);border-radius:28px;padding:clamp(18px,2.4vw,28px) clamp(18px,2.4vw,28px) clamp(26px,3vw,40px)}
+.hero-pair{max-width:400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px);align-items:start}
+.hero-pair figure{margin:0}
+.hero-pair .shot-after{margin-top:28px}
+.hero-phone{border:5px solid var(--ink);border-radius:24px;overflow:hidden;background:#0B0B0C;box-shadow:0 8px 0 -2px var(--line)}
+.hero-phone img{display:block;width:100%;height:auto}
+.hero-pair figcaption{margin-top:12px;font-size:14px;line-height:1.4;color:var(--mut)}
+.hero-pair .shot-after figcaption{color:var(--ink);font-weight:600}
+@media (max-width:860px){
+  .article>header.post-hero{grid-template-columns:1fr;grid-template-areas:"top" "shots" "end"}
+  .hero-shots{margin-top:28px}
+  .hero-pair{max-width:300px}
+}

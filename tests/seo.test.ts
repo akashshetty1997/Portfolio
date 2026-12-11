@@ -35,18 +35,19 @@ test('sitemap: published and visible only; no drafts, hidden or link-only projec
   assert.ok(!urls.some((u) => u.includes('gamma')), 'hidden');
 });
 
-test('sitemap: zero posts means no /blog entry', async () => {
+test('sitemap: the blog and its published post are listed', async () => {
   const urls = (await sitemapEntries(real)).map((e) => e.url);
-  assert.ok(!urls.some((u) => u.includes('/blog')));
+  assert.ok(urls.includes('https://www.iamakashshetty.com/blog'));
+  assert.ok(urls.includes('https://www.iamakashshetty.com/blog/fitlens-ui-engineering'));
   assert.ok(urls.includes('https://www.iamakashshetty.com/projects/fitlens-ai'));
   assert.ok(!urls.includes('https://www.iamakashshetty.com/projects/fleetdoc'), 'link-only project has no page');
 });
 
-test('rss: published posts only; empty channel without posts', async () => {
+test('rss: published posts only', async () => {
   const xml = await rssFeed(fixture);
   assert.match(xml, /<title>Published one<\/title>/);
   assert.doesNotMatch(xml, /Draft post/);
-  assert.doesNotMatch(await rssFeed(real), /<item>/);
+  assert.equal((await rssFeed(real)).match(/<item>/g)?.length, 1);
 });
 
 test('llms.txt: lists projects and open source, never drafts', async () => {

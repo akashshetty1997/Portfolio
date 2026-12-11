@@ -114,7 +114,7 @@ test('real content: featured, open source and path match the frozen design', asy
   ]);
   const shown = (await real.getProjects()).map((p) => p.slug);
   assert.ok(!shown.includes('krue') && !shown.includes('no-bad-days-club'), 'hidden until permission');
-  assert.deepEqual(await real.getPosts(), []);
+  assert.deepEqual((await real.getPosts()).map((p) => p.slug), ['fitlens-ui-engineering']);
 });
 
 test('real content: every referenced media file exists', async () => {

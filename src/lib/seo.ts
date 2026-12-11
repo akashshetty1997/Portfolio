@@ -8,6 +8,8 @@ export const SITE_URL = 'https://www.iamakashshetty.com';
 export const abs = (path: string) => (path.startsWith('http') ? path : `${SITE_URL}${path}`);
 // The CMS share image when set, else the generated card at /og.png.
 export const ogImage = (site: Site) => site.seo.ogImage ?? '/og.png';
+// A post's share image: the CMS one, else its cover, else the card generated at /blog/<slug>/og.png.
+export const postImage = (p: Pick<Post, 'slug' | 'cover' | 'seo'>) => p.seo.ogImage ?? p.cover ?? `/blog/${p.slug}/og.png`;
 export const hasBlog = (site: Site, posts: Post[]) => site.sections.writing && posts.length > 0;
 
 /* ---------- robots ---------- */
@@ -128,7 +130,7 @@ export const jsonLd = {
     };
   },
   blogPosting(post: Post, site: Site) {
-    const image = post.seo.ogImage ?? post.cover;
+    const image = postImage(post);
     return {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -138,7 +140,7 @@ export const jsonLd = {
       url: abs(`/blog/${post.slug}`),
       mainEntityOfPage: abs(`/blog/${post.slug}`),
       author: personRef(site),
-      ...(image && { image: abs(image) }),
+      image: abs(image),
       ...(post.category && { articleSection: post.category }),
       ...(post.tags.length && { keywords: post.tags.join(', ') }),
     };

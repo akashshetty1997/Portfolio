@@ -1,0 +1,203 @@
+---
+title: Why My React Native App Didn't Feel Native
+excerpt: >-
+  What Apple Fitness, Telegram, and agentic AI taught me about mobile UI
+  engineering.
+status: draft
+publishedAt: 2026-12-11
+category: engineering
+tags:
+  - react-native
+  - animation
+  - performance
+seo:
+  title: Why My React Native App Didn't Feel Native
+  description: >-
+    What Apple Fitness, Telegram, and agentic AI taught me about mobile UI
+    engineering.
+  ogImage: /media/posts/fitlens-ui-engineering/share.png
+hero:
+  hook: >-
+    I thought FitLens AI needed a redesign. It needed me to understand how its
+    animations actually ran.
+  tag: Real FitLens AI frames
+  before: /media/posts/fitlens-ui-engineering/launch-phase1-3.webp
+  beforeLabel: 'Before: a spinner after the splash'
+  after: /media/posts/fitlens-ui-engineering/launch-phase4-5.webp
+  afterLabel: 'After: Home loads during the splash'
+  chips:
+    - text: Rings stop replaying on every visit
+      href: '#activity-rings-which-thread-draws-them-and-how-often'
+    - text: Swipe-back keeps your finger's speed
+      href: '#swipe-back-a-spring-that-starts-at-your-fingers-speed'
+    - text: No extra loading spinner
+      href: '#loading-fetch-during-the-splash-not-after-it'
+    - text: One benchmark misled me
+      href: '#the-benchmark-that-said-id-made-things-worse'
+  cta:
+    label: Try the demos
+    href: '#activity-rings-which-thread-draws-them-and-how-often'
+---
+Beta testers told me [FitLens AI](https://usefitlens.com), my React Native app for personal trainers and clients, looked good but didn't feel like the native apps on their phones. My first instinct was to redesign it.
+
+Then I read [Justin's article on iOS rubber banding and springs](https://blog.justinbuilds.mov/ios/). I've been writing software for four years, and I couldn't have told you which thread my animations ran on.
+
+So before touching the design, I studied two apps that feel native.
+
+## How I studied Apple Fitness and Telegram
+
+Apple Fitness has no public source, so I used Claude Code with REA and the Hopper disassembler to read the shipped app. None of it ran, so I can say what's in its binary, not why it feels smooth.
+
+Telegram's [Android source is public](https://github.com/DrKLO/Telegram).
+
+The lead session drove REA and Hopper itself, while seven read-only agents split the reading. The lead re-checked their claims. Later, each code change got its own implementer and reviewer agent.
+
+{% flow steps=["My prompts", "Lead: REA + Hopper", "7 read-only research agents", "Lead re-checks claims", "Implementer + reviewer per task", "Emulator benchmarks"] caption="Research agents only read. Superpowers and Ponytail are Claude Code skills: one ran the reviews, the other kept each change small." /%}
+
+{% details summary="The prompts I actually used (trimmed)" copy=true %}
+```text
+Apple Fitness: Act as a principal iOS performance engineer, reverse
+engineering specialist… using REA… My primary goal is to understand how
+Apple Fitness achieves its exceptionally smooth scrolling, fluid
+animations… Use evidence rather than assumptions… Do not invent
+benchmark results if runtime profiling is unavailable.
+
+FitLens AI audit: Act as a principal React Native performance engineer…
+Trace the complete rendering lifecycle of our client dashboard and
+trainer dashboard… Do not blindly recommend React.memo everywhere…
+The objective is not simply higher FPS. It is consistent frame pacing,
+immediate touch response…
+
+Telegram: Investigate the Telegram Android APK… Prefer reading
+Telegram's publicly available source code over expensive binary
+decompilation… Dispatch up to three parallel, read-only specialist
+agents… Do not copy proprietary or license-incompatible code…
+
+Phase 1: Use a fresh implementation agent and independent reviewer for
+each task. Execute dependent tasks sequentially… Commit each verified
+task separately on an isolated feature branch.
+
+Benchmarks: I have a physical iPhone but no Android phone… Do not treat
+emulator FPS as real-device performance.
+```
+{% /details %}
+
+## Activity rings: which thread draws them, and how often
+
+FitLens AI draws its rings as SVG circles and animates them with Reanimated, so I assumed they ran on the UI thread.
+
+They didn't. On React Native's older architecture, which FitLens AI still uses, the prop I animated wasn't one Reanimated could update natively, so every frame waited on JavaScript. A one-line fix moved it to the UI thread. Keep JavaScript busy and press Play:
+
+{% demo kind="thread" /%}
+
+The bigger surprise was how often they drew. FitLens AI rebuilds a tab every time you switch to it, so all three rings redrew from zero on every visit.
+
+Apple Fitness's binary keeps a per-card flag about its intro ring animation. I'm guessing at its purpose, but it looks like the same problem. Now each ring starts from the last value it showed.
+
+{% demo kind="rings" /%}
+
+On the emulator this made no measurable difference. I kept it because the phone does less work.
+
+{% details summary="The FitLens AI ring code (excerpt)" %}
+```js
+// R1: keep strokeDashoffset on the native path (legacy architecture)
+Reanimated.addWhitelistedNativeProps({ strokeDashoffset: true });
+export const AnimatedCircle = Reanimated.createAnimatedComponent(Circle);
+
+// Ring skip: start from the value this ring last showed
+export function useRingStroke(progress, circumference, { duration = 1000, animated = true, id } = {}) {
+  const start = animated ? ringStart(id) : progress;
+  const drawn = useSharedValue(start);
+  const target = useRef(start);
+  useEffect(() => {
+    rememberRing(id, progress);
+    if (target.current === progress) return; // already there: no frames to run
+    target.current = progress;
+    drawn.value = withTiming(progress, { duration: animated ? duration : 0, easing: Easing.bezier(0.4, 0, 0.2, 1) });
+  }, [progress, animated, duration, drawn, id]);
+  // …
+}
+```
+{% /details %}
+
+## Swipe-back: a spring that starts at your finger's speed
+
+FitLens AI's old iOS swipe-back ran on the JavaScript thread and always took 160 ms, however hard you flicked. Now it runs on the UI thread and ends with a spring (stiffness 400, damping 40) that starts at your finger's speed.
+
+I assumed Apple did this everywhere. It doesn't: the Fitness pager's spring starts from a standstill. Flick both cards, then switch presets.
+
+{% demo kind="spring" /%}
+
+I haven't tried the new swipe-back on a real iPhone yet.
+
+{% details summary="The FitLens AI swipe-back code (excerpt)" %}
+```js
+const swipeBack = Gesture.Pan()
+  .enabled(Platform.OS === "ios" && canSwipeBack)
+  .hitSlop({ left: 0, width: EDGE_WIDTH })
+  .activeOffsetX(16)
+  .failOffsetX(-8).failOffsetY([-10, 10])
+  .onUpdate((e) => { drag.value = Math.max(0, e.translationX); })
+  .onEnd((e, success) => {
+    const done = shouldFinishSwipe({ translationX: e.translationX, velocityX: e.velocityX, width, success });
+    const spring = done ? SWIPE_DONE_SPRING : SWIPE_SPRING;
+    drag.value = withSpring(done ? width : 0, { ...spring, velocity: e.velocityX }, (f) => { if (f && done) runOnJS(goBack)(); });
+  });
+```
+{% /details %}
+
+## Loading: fetch during the splash, not after it
+
+I shipped these changes in four phases. Phase 1 fetched Home's data behind a "Loading dashboard…" spinner; Phase 4 starts that request during the splash animation.
+
+{% frames
+   title="Cold launch: splash to Home"
+   tag="Real FitLens AI frames · one run each"
+   beforeLabel="Phase 1 + rings"
+   afterLabel="Phase 4"
+   before=["/media/posts/fitlens-ui-engineering/launch-phase1-1.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-2.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-3.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-4.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-5.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-6.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-7.webp"]
+   after=["/media/posts/fitlens-ui-engineering/launch-phase4-1.webp", "/media/posts/fitlens-ui-engineering/launch-phase4-2.webp", "/media/posts/fitlens-ui-engineering/launch-phase4-3.webp", "/media/posts/fitlens-ui-engineering/launch-phase4-4.webp", "/media/posts/fitlens-ui-engineering/launch-phase4-5.webp", "/media/posts/fitlens-ui-engineering/launch-phase4-6.webp", "/media/posts/fitlens-ui-engineering/launch-phase4-7.webp"]
+   interval=600
+   notes=[{frame: 3, text: "Phase 1 + rings shows a \"Loading dashboard…\" spinner. Phase 4 is still on the splash screen while it loads Home's data."}, {frame: 4, text: "Phase 1 + rings has finished Home. Phase 4 shows Home without a spinner, but its tab bar, badge and week rings are still filling in."}, {frame: 5, text: "Both show the finished Home. In this run Phase 4 got there a frame later, so this isn't a faster launch."}]
+   caption="Pixel 7 emulator, test account with no real user data, frames about 0.6 s apart. Builds de06777 and c6b5a0e. Phase 4 also has three commits unrelated to performance (meal-analysis text, a coaching widget, chat date pills) that don't touch Home or the tabs." /%}
+
+I expected a faster launch and didn't get one. The spinner is gone, but the finished Home shows up no earlier.
+
+What did change is tab switching: Home starts from the last data it showed, and every loading skeleton shares one native animation loop.
+
+## The benchmark that said I'd made things worse
+
+My first emulator run said I'd made tab switching worse. Slow frames went from a median of 82 to 123, and I wrote the ring fix before questioning the number.
+
+Then I restarted the emulator, ran it again, and the regression was gone. The first run came straight after heavy Android builds on the same machine, which made every build 4 to 10 times worse.
+
+{% rounds
+   title="Tab switching, Home and Profile ×5"
+   tag="Real FitLens AI data · Pixel 7 emulator"
+   unit="slow UI-thread frames"
+   sets=[{label: "First run", note: "Run straight after Gradle builds. The new build was worse in all five rounds.", series: [{name: "Original", values: [35, 87, 82, 84, 12]}, {name: "Phase 1", values: [55, 129, 138, 123, 61]}]}, {label: "Clean retest", note: "Cold-booted emulator, builds alternating. Round 1 is high for every build (warm-up); the medians are 9, 8 and 8.", series: [{name: "Original", values: [37, 36, 8, 6, 9]}, {name: "Phase 1", values: [39, 8, 7, 8, 7]}, {name: "Phase 1 + rings", values: [53, 8, 9, 7, 6]}]}]
+   caption="Release builds, 5 alternating rounds per run, from dumpsys gfxinfo. Numbers compare only within one session. No real-phone numbers yet." /%}
+
+Now I restart the emulator, stop the build tools and alternate builds before trusting a number.
+
+{% details summary="Every other number, and what it doesn't prove" %}
+| Pixel 7 emulator, medians | Before | After |
+|---|---:|---:|
+| Profile requests, launch + 5 tab switches (original → Phase 1) | 10 | 2 |
+| Calendar requests from 10 water taps (original → Phase 1) | 11 | 1 |
+| Frames drawn, cold launch (Phase 1 + rings → Phase 4) | 161 | 140 |
+| Frames drawn, tab switching (Phase 1 + rings → Phase 4) | 677 | 562 |
+| Memory, tab switching (Phase 1 + rings → Phase 4) | 180 MB | 189 MB |
+
+Request counts come from debug builds and don't depend on device speed. Frames and memory come from release builds. Stutter (janky frames) didn't change beyond run-to-run noise. Phase 4 briefly requested the dashboard twice at launch; the fix isn't re-measured yet.
+
+The iPhone has baseline numbers only, and nothing here ran on a real Android phone, so none of this says the app feels smoother.
+{% /details %}
+
+## Next: real phones, not an emulator
+
+Every number here comes from an emulator. Next I'm recording both builds side by side on a low-end Android phone and an iPhone, to find out whether any of it is something you can feel.
+
+I started out wanting to redesign FitLens AI and ended up keeping the design. AI made the app easy to build; pointing it at apps that feel right showed me how little of my own UI I understood.
+
+[Justin's article](https://blog.justinbuilds.mov/ios/) · [Telegram Android source](https://github.com/DrKLO/Telegram) · [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/) · [FitLens AI](https://usefitlens.com)

@@ -9,7 +9,7 @@ export type Kind = 'personal' | 'professional' | 'open-source';
 export type Aspect = '16/9' | '9/16' | '1/1' | '4/5';
 export type Video = { kind: 'youtube' | 'file'; src: string; thumbnail: string | null; caption: string; aspect: Aspect };
 // Markdoc AST node as stored by Keystatic; rendered by src/lib/markdoc.tsx.
-export type Body = { type: string; attributes: Record<string, unknown>; children: Body[] };
+export type Body = { type: string; tag?: string; attributes: Record<string, unknown>; children: Body[] };
 
 export type Project = {
   slug: string;
@@ -46,6 +46,10 @@ export type Post = {
   cover: string | null;
   coverAlt: string;
   seo: { title: string; description: string; ogImage: string | null };
+  hero: {
+    hook: string; tag: string; before: string | null; beforeLabel: string; after: string | null; afterLabel: string;
+    chips: { text: string; href: string }[]; cta: { label: string; href: string };
+  };
   readingTime: number;
   body: Body;
 };
@@ -106,7 +110,9 @@ export function imageSize(src: string, root = CONTENT_ROOT): { width: number; he
   throw new Error(`content: cannot read the size of ${src}`);
 }
 
-function textOf(node: Body): string {
+// Text a reader reads straight through; collapsed {% details %} are opened by choice, so they don't count.
+export function textOf(node: Body): string {
+  if (node.type === 'tag' && node.tag === 'details') return '';
   const own = typeof node.attributes?.content === 'string' ? (node.attributes.content as string) : '';
   return [own, ...(node.children ?? []).map(textOf)].join(' ');
 }
@@ -220,6 +226,7 @@ export function contentAt(root: string) {
           cover: e.cover,
           coverAlt: e.coverAlt,
           seo: { ...e.seo },
+          hero: { ...e.hero, chips: e.hero.chips.map((c) => ({ ...c })), cta: { ...e.hero.cta } },
           readingTime: readingTime(textOf(body)),
           body,
         };

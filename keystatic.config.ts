@@ -1,5 +1,5 @@
 import { collection, config, fields, singleton } from '@keystatic/core';
-import { block } from '@keystatic/core/content-components';
+import { block, wrapper } from '@keystatic/core/content-components';
 
 // Media lives in content/media/** and is served by src/app/media/[...path] only when a published entry uses it.
 const media = (dir: string) => ({ directory: `content/media/${dir}`, publicPath: `/media/${dir}/` });
@@ -49,6 +49,73 @@ const markdoc = (dir: string) =>
       video: block({
         label: 'YouTube video',
         schema: { url: fields.url({ label: 'YouTube URL' }), caption: fields.text({ label: 'Caption', ...max(80) }), aspect },
+      }),
+      // Blog blocks rendered by src/components/site/post-blocks.tsx, frames.tsx and demo.tsx.
+      demo: block({
+        label: 'Interactive simulation',
+        schema: {
+          kind: fields.select({ label: 'Demo', options: [{ label: 'Same ring, two threads', value: 'thread' }, { label: 'Fixed duration vs spring', value: 'spring' }, { label: 'Replay or remember: ring remount', value: 'rings' }], defaultValue: 'thread' }),
+        },
+      }),
+      details: wrapper({
+        label: 'Expandable section',
+        schema: { summary: fields.text({ label: 'Summary line', validation: { isRequired: true } }), copy: fields.checkbox({ label: 'Show a copy button for the code inside', defaultValue: false }) },
+      }),
+      flow: block({
+        label: 'Step diagram',
+        schema: {
+          steps: fields.array(fields.text({ label: 'Step', ...max(40) }), { label: 'Steps', itemLabel: (p) => p.value, validation: { length: { min: 2, max: 8 } } }),
+          caption: fields.text({ label: 'Caption', ...max(120) }),
+        },
+      }),
+      bars: block({
+        label: 'Before/after numbers',
+        schema: {
+          title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+          before: fields.text({ label: 'Before label', defaultValue: 'Before' }),
+          after: fields.text({ label: 'After label', defaultValue: 'After' }),
+          rows: fields.array(
+            fields.object({ label: fields.text({ label: 'Row' }), before: fields.number({ label: 'Before', validation: { isRequired: true } }), after: fields.number({ label: 'After', validation: { isRequired: true } }) }),
+            { label: 'Rows', itemLabel: (p) => p.fields.label.value },
+          ),
+          note: fields.text({ label: 'How it was measured', multiline: true }),
+        },
+      }),
+      frames: block({
+        label: 'Before/after frame player',
+        schema: {
+          title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+          tag: fields.text({ label: 'Label (what kind of evidence)', defaultValue: 'Real captures · not a simulation' }),
+          beforeLabel: fields.text({ label: 'Before label', defaultValue: 'Before' }),
+          before: fields.array(fields.image({ label: 'Frame', ...media(dir) }), { label: 'Before frames (in order)', validation: { length: { min: 1 } } }),
+          afterLabel: fields.text({ label: 'After label', defaultValue: 'After' }),
+          after: fields.array(fields.image({ label: 'Frame', ...media(dir) }), { label: 'After frames (same moments, in order)', validation: { length: { min: 1 } } }),
+          interval: fields.integer({ label: 'Time between frames (ms)', defaultValue: 600 }),
+          notes: fields.array(fields.object({ frame: fields.integer({ label: 'Frame number' }), text: fields.text({ label: 'What changed here' }) }), {
+            label: 'Notes', itemLabel: (p) => `${p.fields.frame.value}: ${p.fields.text.value}`,
+          }),
+          caption: fields.text({ label: 'How it was captured', multiline: true }),
+        },
+      }),
+      rounds: block({
+        label: 'Benchmark rounds explorer',
+        schema: {
+          title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+          tag: fields.text({ label: 'Label (what kind of evidence)', defaultValue: 'Measured data' }),
+          unit: fields.text({ label: 'What each value counts', validation: { isRequired: true } }),
+          sets: fields.array(
+            fields.object({
+              label: fields.text({ label: 'Run name' }),
+              note: fields.text({ label: 'What this run shows', multiline: true }),
+              series: fields.array(
+                fields.object({ name: fields.text({ label: 'Build' }), values: fields.array(fields.number({ label: 'Value', validation: { isRequired: true } }), { label: 'One value per round' }) }),
+                { label: 'Builds', itemLabel: (p) => p.fields.name.value },
+              ),
+            }),
+            { label: 'Runs (the reader switches between them)', itemLabel: (p) => p.fields.label.value },
+          ),
+          caption: fields.text({ label: 'How it was measured', multiline: true }),
+        },
       }),
     },
   });
@@ -264,6 +331,22 @@ export default config({
           description: fields.text({ label: 'SEO description', multiline: true, ...max(160) }),
           ogImage: fields.image({ label: 'Share image (1200×630)', ...media('posts') }),
         }),
+        hero: fields.object(
+          {
+            hook: fields.text({ label: 'Hook (one line under the subtitle)', ...max(140) }),
+            tag: fields.text({ label: 'Label above the screens', defaultValue: 'Real screens' }),
+            before: fields.image({ label: 'Before screen', ...media('posts') }),
+            beforeLabel: fields.text({ label: 'Before caption' }),
+            after: fields.image({ label: 'After screen', ...media('posts') }),
+            afterLabel: fields.text({ label: 'After caption' }),
+            chips: fields.array(fields.object({ text: fields.text({ label: 'Text' }), href: fields.text({ label: 'Link (e.g. #section-id)' }) }), {
+              label: 'What changed (links to sections)',
+              itemLabel: (p) => p.fields.text.value,
+            }),
+            cta: fields.object({ label: fields.text({ label: 'Button text' }), href: fields.text({ label: 'Button link' }) }, { label: 'Button' }),
+          },
+          { label: 'Hero (optional: shows before/after screens beside the title)' },
+        ),
         body: markdoc('posts'),
       },
     }),

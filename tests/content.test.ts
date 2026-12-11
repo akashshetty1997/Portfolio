@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { contentAt, imageSize, latestPosts, readingTime } from '../src/lib/content.ts';
+import Markdoc from '@markdoc/markdoc';
+import { contentAt, imageSize, latestPosts, readingTime, textOf, type Body } from '../src/lib/content.ts';
 
 const ok = contentAt(new URL('./fixtures/ok', import.meta.url).pathname);
 const tooMany = contentAt(new URL('./fixtures/too-many-featured', import.meta.url).pathname);
@@ -23,6 +24,11 @@ test('posts: latestPosts of none is empty and caps at n', async () => {
 test('readingTime: 440 words is 2 minutes, never below 1', () => {
   assert.equal(readingTime('word '.repeat(440)), 2);
   assert.equal(readingTime(''), 1);
+});
+
+test('reading time skips collapsed details, which readers open by choice', () => {
+  const body = Markdoc.parse('one two three\n\n{% details summary="s" %}\nfour five six seven\n{% /details %}') as unknown as Body;
+  assert.equal(textOf(body).split(/\s+/).filter(Boolean).length, 3);
 });
 
 test('posts: reading time is computed from the body', async () => {

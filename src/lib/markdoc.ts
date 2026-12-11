@@ -16,6 +16,36 @@ const config: Config = {
       selfClosing: true,
       attributes: { url: { type: String, required: true }, caption: { type: String, default: '' }, aspect: { type: String, default: '16/9' } },
     },
+    // Blocks for any post; each one is also a Keystatic content component (keystatic.config.ts).
+    demo: { render: 'Demo', selfClosing: true, attributes: { kind: { type: String, required: true, matches: ['thread', 'spring', 'rings'] } } },
+    details: { render: 'Details', attributes: { summary: { type: String, required: true }, copy: { type: Boolean, default: false } } },
+    flow: { render: 'Flow', selfClosing: true, attributes: { steps: { type: Array, required: true }, caption: { type: String, default: '' } } },
+    bars: {
+      render: 'Bars',
+      selfClosing: true,
+      attributes: {
+        title: { type: String, required: true }, before: { type: String, default: 'Before' }, after: { type: String, default: 'After' },
+        rows: { type: Array, required: true }, note: { type: String, default: '' },
+      },
+    },
+    frames: {
+      render: 'Frames',
+      selfClosing: true,
+      attributes: {
+        title: { type: String, required: true }, before: { type: Array, required: true }, after: { type: Array, required: true },
+        beforeLabel: { type: String, default: 'Before' }, afterLabel: { type: String, default: 'After' },
+        interval: { type: Number, default: 600 }, notes: { type: Array, default: [] }, caption: { type: String, default: '' },
+        tag: { type: String, default: 'Real captures · not a simulation' },
+      },
+    },
+    rounds: {
+      render: 'Rounds',
+      selfClosing: true,
+      attributes: {
+        title: { type: String, required: true }, unit: { type: String, required: true }, sets: { type: Array, required: true },
+        tag: { type: String, default: 'Measured data' }, caption: { type: String, default: '' },
+      },
+    },
   },
 };
 
@@ -28,6 +58,9 @@ async function highlight(code: string, lang: string) {
 }
 
 export async function prepareBody(node: Node, root?: string): Promise<RenderableTreeNode> {
+  // Without this, a typo in a tag renders a block that never loads instead of failing the build.
+  const bad = Markdoc.validate(node, config).filter((e) => e.error.level === 'error' || e.error.level === 'critical');
+  if (bad.length) throw new Error(bad.map((e) => `line ${(e.lines[0] ?? 0) + 1}: ${e.error.message}`).join('\n'));
   const tree = Markdoc.transform(node, config);
   const jobs: Promise<void>[] = [];
   const walk = (n: RenderableTreeNode) => {

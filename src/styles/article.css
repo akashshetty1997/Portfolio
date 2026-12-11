@@ -36,3 +36,118 @@
 .bloglist{padding-top:clamp(120px,14vw,180px)}
 .bloglist h1.d{font-size:clamp(52px,7.4vw,112px)}
 .work-page .feat:not(:has(>.stage)){grid-template-columns:minmax(0,760px)} /* page-only project: text column, no empty panel */
+
+/* ---- post blocks: demos, frame player, numbers, steps, expandable prompt ---- */
+.demo,.frames{margin:2em 0;padding:clamp(18px,3vw,28px);background:#fff;border:1.5px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 -2px var(--paper-2)}
+.demo-tag{display:inline-block;margin:0 0 16px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:var(--paper);border-radius:999px;padding:5px 10px}
+.demo-tag.real{color:color-mix(in srgb,var(--fit) 70%,#000);background:var(--fit-l)}
+.demo-wait{min-height:220px;display:grid;place-items:center;color:var(--mut);font-size:15px}
+.demo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:18px}
+.demo-btn{font:600 15px/1 var(--dsp);min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.demo-btn.ghost{background:#fff;color:var(--ink);min-width:44px;padding:0 12px}
+.demo-btn:disabled{opacity:.45;cursor:default}
+.demo-btn:focus-visible,.demo input:focus-visible,.frames input:focus-visible,.frames select:focus-visible,.copy:focus-visible,.more-box summary:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.demo-check,.demo-range,.demo-select{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+.demo-range input{accent-color:var(--rust);width:min(180px,40vw)}
+.demo-check input{width:20px;height:20px;accent-color:var(--rust)}
+.demo-select select{font:inherit;min-height:36px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:#fff}
+.demo-out{margin:14px 0 0;font-size:15px;color:#3F3B35;min-height:1.6em}
+.demo-note{margin:12px 0 0;font-size:13.5px;color:var(--mut);line-height:1.5}
+
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:20px;justify-items:center}
+.ring-col{text-align:center}
+.ring{position:relative;width:clamp(110px,22vw,150px);aspect-ratio:1;border-radius:50%;background:var(--paper-2)}
+.ring::after{content:"";position:absolute;inset:16%;border-radius:50%;background:#fff}
+.half{position:absolute;top:0;width:50%;height:100%;overflow:hidden}
+.half.r{right:0}.half.l{left:0}
+.half i{position:absolute;top:0;width:100%;height:100%;background:var(--rust)}
+.half.r i{left:-100%;border-radius:999px 0 0 999px;transform-origin:100% 50%}
+.half.l i{left:100%;border-radius:0 999px 999px 0;transform-origin:0 50%}
+.ring-label{margin:12px 0 0;font-size:14px;color:var(--mut);max-width:16em}
+
+.lanes{display:grid;gap:14px}
+.lane{position:relative;height:96px;padding-top:24px;box-sizing:border-box;display:grid;place-items:center;background:var(--paper);border-radius:16px}
+.lane-name{position:absolute;left:14px;top:10px;font-size:12px;font-weight:700;color:var(--mut)}
+.card{width:118px;height:52px;display:grid;place-items:center;border-radius:14px;background:var(--ink);color:#fff;font:600 15px/1 var(--dsp);cursor:grab;touch-action:none;user-select:none}
+.card:active{cursor:grabbing}
+
+.fp-title{margin:0 0 14px;font:700 clamp(19px,2vw,22px)/1.25 var(--dsp);letter-spacing:-.01em}
+.fp-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,28px)}
+.fp-col{text-align:center}
+.fp-label{margin:0 0 10px;font-size:14px;font-weight:700}
+.fp-phone{position:relative;width:100%;max-width:230px;margin:0 auto;aspect-ratio:9/20;border-radius:24px;overflow:hidden;background:#0B0B0C;border:5px solid var(--ink)}
+.fp-phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.fp-phone img.on{opacity:1}
+.fp-note{margin:16px 0 0;min-height:3em;font-size:15.5px;line-height:1.5;padding:10px 14px;border-radius:12px;background:var(--paper)}
+.fp-scrub{flex:1;min-width:200px}
+.fp-scrub span{white-space:nowrap}
+.fp-scrub input{flex:1;width:auto}
+
+.bars{margin:2em 0}
+.bars table{width:100%;border-collapse:collapse;font-size:15px}
+.bars caption{text-align:left;font:700 18px/1.3 var(--dsp);margin-bottom:12px}
+.bars th,.bars td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.bars thead th{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}
+.bars tbody th{font-weight:500;width:42%}
+.bv{display:flex;align-items:center;gap:8px}
+.bv i{display:block;height:12px;border-radius:6px;min-width:3px}
+.bv .b0{background:#C9C2B5}.bv .b1{background:var(--rust)}
+.bv b{font-variant-numeric:tabular-nums}
+
+.flow{margin:2em 0}
+.flow ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 30px;align-items:center}
+.flow li{position:relative;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:8px 14px 8px 8px;margin:0}
+.flow li span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-22px;color:var(--mut);font-weight:400}
+
+.more-box{margin:1.6em 0;border:1.5px solid var(--ink);border-radius:16px;background:#fff}
+.more-box summary{cursor:pointer;padding:14px 18px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.more-body{padding:0 18px 18px}
+.more-body .code{margin:0 0 12px}
+.copy{font:600 14px/1 var(--dsp);min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;cursor:pointer}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Ring remount lab: a dark phone like FitLens's Home */
+.rm{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center}
+.rm-phone{background:#111;border:1.5px solid var(--ink);border-radius:24px;overflow:hidden}
+.rm-screen{height:240px;display:grid;place-items:center}
+.rm-home{display:grid;justify-items:center;gap:12px}
+.rm-rings{width:150px;height:150px}
+.rm-rings g{transform:rotate(-90deg);transform-origin:60px 60px}
+.rm-rings circle{fill:none;stroke-width:11;stroke-linecap:round}
+.rg-track{opacity:.22}
+.rg-calories circle{stroke:#F07A2E}.rg-protein circle{stroke:#B5D334}.rg-water circle{stroke:#39C6D6}
+.demo-btn.rm-log{background:transparent;color:#fff;border-color:#666;min-height:40px}
+.rm-profile{color:#9a958c;font-weight:600}
+.rm-tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #2a2a2a}
+.rm-tabs button{min-height:48px;background:#151515;color:#9a958c;border:0;font:600 14px/1 var(--dsp);cursor:pointer}
+.rm-tabs button[aria-pressed=true]{color:#F07A2E}
+.rm-mode{border:0;margin:0;padding:0;display:grid;gap:10px}
+.rm-mode legend{font-weight:600;margin-bottom:6px;padding:0}
+.rm-count{margin:6px 0 0;font-variant-numeric:tabular-nums}
+
+/* Benchmark rounds explorer */
+.rounds .rd-rows{list-style:none;margin:16px 0 0;padding:0}
+.rounds .rd-row{margin:0}
+.rd-row{display:grid;grid-template-columns:7.5em 1fr 15.5em;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rd-name{font-weight:600}
+.rd-track{position:relative;height:26px;margin:0 8px}
+.rd-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line)}
+.rd-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--rust) 60%,transparent);transform:translate(-50%,-50%);transition:left .4s ease}
+.rd-med{position:absolute;top:0;width:3px;height:26px;background:var(--ink);transform:translateX(-50%);transition:left .4s ease}
+.rd-val{font-size:14px;font-variant-numeric:tabular-nums}
+.rd-val small{color:var(--mut);font-size:13px}
+.rd-axis{font-size:13px;color:var(--mut);margin:10px 0 0}
+
+@media (max-width:560px){
+  .rm{grid-template-columns:1fr}
+  .rm-phone{max-width:260px;width:100%;justify-self:center}
+  .rd-row{grid-template-columns:1fr;gap:4px}
+  .rings{gap:12px}
+  .demo-range input{width:100%}
+  .demo-range{flex-wrap:wrap;width:100%}
+  .flow ol{flex-direction:column;align-items:flex-start;gap:26px}
+  .flow li:not(:last-child)::after{content:"↓";right:auto;left:16px;top:calc(100% + 2px)}
+  .bars tbody th{width:auto}
+}

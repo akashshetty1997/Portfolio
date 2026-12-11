@@ -41,7 +41,7 @@ Apple Fitness achieves its exceptionally smooth scrolling, fluid
 animations… Use evidence rather than assumptions… Do not invent
 benchmark results if runtime profiling is unavailable.
 
-FitLens audit: Act as a principal React Native performance engineer…
+FitLens AI audit: Act as a principal React Native performance engineer…
 Trace the complete rendering lifecycle of our client dashboard and
 trainer dashboard… Do not blindly recommend React.memo everywhere…
 The objective is not simply higher FPS. It is consistent frame pacing,
@@ -63,21 +63,21 @@ emulator FPS as real-device performance.
 
 ## Activity rings: which thread draws them, and how often
 
-FitLens draws its rings as SVG circles and animates them with Reanimated, so I assumed they ran on the UI thread.
+FitLens AI draws its rings as SVG circles and animates them with Reanimated, so I assumed they ran on the UI thread.
 
-They didn't. On React Native's older architecture, which FitLens still uses, the prop I animated wasn't one Reanimated could update natively, so every frame waited on JavaScript. A one-line fix moved it to the UI thread. Keep JavaScript busy and press Play:
+They didn't. On React Native's older architecture, which FitLens AI still uses, the prop I animated wasn't one Reanimated could update natively, so every frame waited on JavaScript. A one-line fix moved it to the UI thread. Keep JavaScript busy and press Play:
 
 {% demo kind="thread" /%}
 
-The bigger surprise was how often they drew. FitLens rebuilds a tab every time you switch to it, so all three rings redrew from zero on every visit.
+The bigger surprise was how often they drew. FitLens AI rebuilds a tab every time you switch to it, so all three rings redrew from zero on every visit.
 
-Apple Fitness's binary keeps a per-card flag about its intro ring animation. I'm guessing at its purpose, but it looks like the same problem. Now each FitLens ring starts from the last value it showed.
+Apple Fitness's binary keeps a per-card flag about its intro ring animation. I'm guessing at its purpose, but it looks like the same problem. Now each ring starts from the last value it showed.
 
 {% demo kind="rings" /%}
 
 On the emulator this made no measurable difference. I kept it because the phone does less work.
 
-{% details summary="The FitLens ring code (excerpt)" %}
+{% details summary="The FitLens AI ring code (excerpt)" %}
 ```js
 // R1: keep strokeDashoffset on the native path (legacy architecture)
 Reanimated.addWhitelistedNativeProps({ strokeDashoffset: true });
@@ -101,7 +101,7 @@ export function useRingStroke(progress, circumference, { duration = 1000, animat
 
 ## Swipe-back: a spring that starts at your finger's speed
 
-FitLens's old iOS swipe-back ran on the JavaScript thread and always took 160 ms, however hard you flicked. Now it runs on the UI thread and ends with a spring (stiffness 400, damping 40) that starts at your finger's speed.
+FitLens AI's old iOS swipe-back ran on the JavaScript thread and always took 160 ms, however hard you flicked. Now it runs on the UI thread and ends with a spring (stiffness 400, damping 40) that starts at your finger's speed.
 
 I assumed Apple did this everywhere. It doesn't: the Fitness pager's spring starts from a standstill. Flick both cards, then switch presets.
 
@@ -109,7 +109,7 @@ I assumed Apple did this everywhere. It doesn't: the Fitness pager's spring star
 
 I haven't tried the new swipe-back on a real iPhone yet.
 
-{% details summary="The FitLens swipe-back code (excerpt)" %}
+{% details summary="The FitLens AI swipe-back code (excerpt)" %}
 ```js
 const swipeBack = Gesture.Pan()
   .enabled(Platform.OS === "ios" && canSwipeBack)
@@ -131,7 +131,7 @@ I shipped these changes in four phases. Phase 1 fetched Home's data behind a "Lo
 
 {% frames
    title="Cold launch: splash to Home"
-   tag="Real FitLens frames · one run each"
+   tag="Real FitLens AI frames · one run each"
    beforeLabel="Phase 1 + rings"
    afterLabel="Phase 4"
    before=["/media/posts/fitlens-ui-engineering/launch-phase1-1.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-2.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-3.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-4.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-5.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-6.webp", "/media/posts/fitlens-ui-engineering/launch-phase1-7.webp"]
@@ -152,7 +152,7 @@ Then I restarted the emulator, ran it again, and the regression was gone. The fi
 
 {% rounds
    title="Tab switching, Home and Profile ×5"
-   tag="Real FitLens data · Pixel 7 emulator"
+   tag="Real FitLens AI data · Pixel 7 emulator"
    unit="slow UI-thread frames"
    sets=[{label: "First run", note: "Run straight after Gradle builds. The new build was worse in all five rounds.", series: [{name: "Original", values: [35, 87, 82, 84, 12]}, {name: "Phase 1", values: [55, 129, 138, 123, 61]}]}, {label: "Clean retest", note: "Cold-booted emulator, builds alternating. Round 1 is high for every build (warm-up); the medians are 9, 8 and 8.", series: [{name: "Original", values: [37, 36, 8, 6, 9]}, {name: "Phase 1", values: [39, 8, 7, 8, 7]}, {name: "Phase 1 + rings", values: [53, 8, 9, 7, 6]}]}]
    caption="Release builds, 5 alternating rounds per run, from dumpsys gfxinfo. Numbers compare only within one session. No real-phone numbers yet." /%}
@@ -177,6 +177,6 @@ The iPhone has baseline numbers only, and nothing here ran on a real Android pho
 
 Every number here comes from an emulator. Next I'm recording both builds side by side on a low-end Android phone and an iPhone, to find out whether any of it is something you can feel.
 
-I started out wanting to redesign FitLens and ended up keeping the design. AI made the app easy to build; pointing it at apps that feel right showed me how little of my own UI I understood.
+I started out wanting to redesign FitLens AI and ended up keeping the design. AI made the app easy to build; pointing it at apps that feel right showed me how little of my own UI I understood.
 
 [Justin's article](https://blog.justinbuilds.mov/ios/) · [Telegram Android source](https://github.com/DrKLO/Telegram) · [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/) · [FitLens AI](https://usefitlens.com)

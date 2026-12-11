@@ -99,9 +99,9 @@ export default function RingsDemo() {
           <p className="sr-only" aria-live="polite">{said}</p>
         </fieldset>
       </div>
-      <p className="demo-out">Switch to Profile and back to Home. Each switch remounts the tab, as FitLens’s tabs do.</p>
+      <p className="demo-out">Switch to Profile and back to Home. Each switch remounts the tab, as FitLens AI’s tabs do.</p>
       <figcaption className="demo-note">
-        Simulation of FitLens’s ring logic in your browser; nothing here is measured. The real change shipped with no measurable effect on the emulator. It removes work; it doesn’t prove a speed-up.
+        Simulation of FitLens AI’s ring logic in your browser; nothing here is measured. The real change shipped with no measurable effect on the emulator. It removes work; it doesn’t prove a speed-up.
       </figcaption>
     </>
   );

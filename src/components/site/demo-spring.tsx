@@ -6,7 +6,7 @@ const FIXED_MS = 160; // FitLens's old swipe-back finish
 const DT = 1 / 240;
 // keep: whether the spring starts at the release speed. Sources: FitLens utils/swipeBack.js; Apple Fitness's pager in its binary.
 const PRESETS = [
-  { name: 'FitLens swipe-back', k: 400, c: 40, keep: true },
+  { name: 'FitLens AI swipe-back', k: 400, c: 40, keep: true },
   { name: 'Apple Fitness pager', k: 170, c: 26, keep: false },
   { name: 'Custom', k: 170, c: 14, keep: true },
 ];
@@ -105,7 +105,7 @@ export default function SpringDemo() {
     <>
       <div className="lanes">
         <div className="lane">
-          <span className="lane-name">Fixed {FIXED_MS} ms (old FitLens)</span>
+          <span className="lane-name">Fixed {FIXED_MS} ms (old FitLens AI)</span>
           <div className="card" ref={(el) => { fixed.current.el = el; }} onPointerDown={(e) => onDown(e, fixed.current, false)}>Drag me</div>
         </div>
         <div className="lane">
@@ -135,7 +135,7 @@ export default function SpringDemo() {
         {keep ? 'It starts at your release speed.' : 'It starts at speed 0, whatever your release speed.'}
       </p>
       <figcaption className="demo-note">
-        Simulation with real constants: FitLens’s from its code, the pager’s from Apple Fitness’s binary. The motion is a browser re-creation, and FitLens’s swipe-back hasn’t been tried on a real iPhone yet.
+        Simulation with real constants: FitLens AI’s from its code, the pager’s from Apple Fitness’s binary. The motion is a browser re-creation, and FitLens AI’s swipe-back hasn’t been tried on a real iPhone yet.
       </figcaption>
     </>
   );

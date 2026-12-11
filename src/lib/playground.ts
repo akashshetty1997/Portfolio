@@ -376,7 +376,7 @@ export function init(): () => void {
       at = n; tourLine = steps[n].say; E.classList.remove('talk');
       // section top at the top, unless that leaves Ember's landing spot under the tour bar: then scroll on until it clears
       const top = el.getBoundingClientRect().top + scrollY, spotY = $('.land', el)?.getBoundingClientRect().top;
-      const y = spotY === undefined ? top : Math.max(top, spotY + scrollY - (innerHeight - 150));
+      const y = spotY === undefined ? top : Math.max(top, spotY + scrollY - (innerHeight - Math.max(150, bar.offsetHeight + 40)));
       scrollTo({ top: y, behavior: lite() ? 'auto' : 'smooth' });
       num.textContent = `Guided tour · ${n + 1} of ${steps.length}`; txt.textContent = tourLine; Sound.chirp();
       sayT = later(() => { if (!busy) say(tourLine, 60000); }, 1500); // in case the page did not need to scroll

@@ -1,0 +1,29 @@
+greeting: "Welcome to Akash’s portfolio!"
+intro: "I’m Ember, his guide. Where to?"
+prompt: Want the tour?
+tour:
+  - label: Where has he worked?
+    target: '#work'
+    say: "Work: an SDE internship at Amazon Search, after four years as a software engineer at startups."
+  - label: What has he built?
+    target: '#projects'
+    say: "Projects: FitLens AI, his coaching app on Google Play, plus WhereItHurts and AI-Native Assignments."
+  - label: What does he give back?
+    target: '#oss'
+    say: "Open source: fixes he has contributed to Open Food Facts."
+  - label: Who is Akash?
+    target: '#about'
+    say: "About: from Bangalore to Boston, now doing an MS in Computer Science at Northeastern."
+  - label: How can I reach him?
+    target: '#contact'
+    say: "That's the tour! Say hi here. He's open to new-grad roles from January 2027."
+lines:
+  hero: ''
+  work: See it in action?
+  openSource: His open-source fixes live here.
+  about: "That’s him. I’m the fluffy one."
+  writing: "Shh… I’m reading."
+  contact: Go on, say hi!
+  dizzy: "Whoa… slow down!"
+facts:
+  - You found my secret spin!

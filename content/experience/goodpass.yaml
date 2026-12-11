@@ -1,0 +1,11 @@
+org: "Goodpass"
+title: "Software Engineer"
+start: "Mar 2024"
+end: "Aug 2024"
+highlights:
+  - "Automated content enrichment by architecting a **Python data pipeline with LLM integration** and parallel processing, containerized with Docker, scaling from **5 to 100+ trips/day** and eliminating **95% of manual work**."
+  - "Developed **ML classification models** using TensorFlow and Python, achieving **90% accuracy** while processing **1,000+ daily data points** via RESTful APIs with MongoDB."
+  - "Built RESTful API endpoints for **India's ONDC** (government open e-commerce network) to integrate attraction ticketing and movie bookings, reducing **partner integration time by 60%**."
+onPath: true
+pathLabel: "Goodpass"
+order: 2

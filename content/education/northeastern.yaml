@@ -1,0 +1,12 @@
+org: "Northeastern University"
+title: "Master of Science in Computer Science"
+start: "Jan 2025"
+end: "May 2027"
+highlights:
+  - "Program Design Paradigms"
+  - "Algorithms and Data Structures"
+  - "Pattern Recognition and Computer Vision"
+  - "Natural Language Processing"
+onPath: true
+pathLabel: "Northeastern"
+order: 0

@@ -1,0 +1,25 @@
+name: Test Person
+role: Engineer
+location: Boston, MA
+availability:
+  open: true
+  label: Open to work
+email: test@example.com
+resume: /media/site/resume.pdf
+socials:
+  - label: GitHub
+    url: https://github.com/example
+about:
+  heading: Here to there.
+  lead: A lead.
+  details: []
+seo:
+  title: Test
+  description: Test site
+sections:
+  work: true
+  openSource: true
+  about: true
+  writing: true
+  guide: true
+allowAiTraining: false

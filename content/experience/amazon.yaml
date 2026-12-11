@@ -1,0 +1,11 @@
+org: "Amazon"
+title: "Software Development Engineer Intern"
+start: "Jun 2026"
+end: "Sep 2026"
+highlights:
+  - "Reduced search response payload size by **5.4% on average** and by **up to 34.6% in production** by replacing string-encoded ranking data with a typed columnar **Cap’n Proto** schema across **3 services** in a distributed search system."
+  - "Rolled out the new protocol with **zero code changes in calling services** by building **versioned response builders** that fall back to the old format, so both versions ran side by side behind a **feature flag**."
+  - "Validated the new protocol by replaying **100K real production requests** at **100 queries per second** against a test gateway with **zero gateway errors**, confirming it was safe to roll out."
+onPath: true
+pathLabel: "Amazon Search"
+order: 1

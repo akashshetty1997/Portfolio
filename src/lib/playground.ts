@@ -53,9 +53,9 @@ export function init(): () => void {
       if (v === held) return; held = v;
       if (ctx && enabled) fade(v ? 0 : 0.8, 0.3);
     }
-    function set(v: boolean) { // user gestures only (audio needs one)
+    function set(v: boolean): Promise<void> | undefined { // user gestures only (audio needs one)
       enabled = v;
-      if (v) { if (!ctx) setup(); ctx!.resume(); fade(0.8); }
+      if (v) { if (!ctx) setup(); fade(0.8); return ctx!.resume(); } // settles once the browser lets audio run
       else if (ctx) { fade(0, 0.4); later(() => { if (!enabled) ctx?.suspend(); }, 450); }
     }
     on(document, 'visibilitychange', () => {
@@ -75,7 +75,8 @@ export function init(): () => void {
   })();
 
   // Sound is on unless the visitor turned it off. Browsers allow audio only after a gesture,
-  // so it starts on the first click, tap or key press anywhere ("pending" until then).
+  // so it starts on the first click, tap or key press anywhere ("pending" until audio actually runs:
+  // a touch's pointerdown is not a gesture the browser accepts, so keep trying on the next events).
   const snd = $('.snd');
   let pending = read('sound') !== 'off';
   function paintSound() {
@@ -87,10 +88,9 @@ export function init(): () => void {
     on(snd, 'click', () => { const v = !(Sound.on || pending); pending = false; Sound.set(v); store('sound', v ? 'on' : 'off'); paintSound(); Sound.chime(); });
     const start = (e: Event) => {
       if (!pending || (e.target as Element).closest?.('.snd')) return;
-      pending = false; Sound.set(true); paintSound();
+      Sound.set(true)?.then(() => { if (pending && Sound.on) { pending = false; paintSound(); } });
     };
-    on(window, 'pointerdown', start, { capture: true });
-    on(window, 'keydown', start, { capture: true });
+    for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) on(window, t, start, { capture: true });
   }
 
   /* ---------- Parallax: one rAF per frame, transforms only, via the independent `translate` property ---------- */

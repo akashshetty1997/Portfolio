@@ -179,5 +179,15 @@ with sync_playwright() as p:
     ctx.close()
     b.close()
 
+    # Real autoplay rule: a phone tap must leave audio running (a touch's pointerdown alone is not enough).
+    b = p.chromium.launch(args=['--autoplay-policy=user-gesture-required'])
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    ctx.add_init_script(COUNT_AUDIO)
+    pg = ctx.new_page(); pg.goto(base, wait_until='networkidle'); pg.wait_for_timeout(1000)
+    pg.tap('h1'); pg.wait_for_timeout(600)
+    check(pg.evaluate("window.__ac.length === 1 && window.__ac[0].state === 'running'"), 'mobile: sound on after the first tap')
+    check(pg.get_attribute('.snd', 'aria-pressed') == 'true', 'mobile: sound button still says on')
+    b.close()
+
 print('FAIL' if fails else 'PASS')
 sys.exit(1 if fails else 0)

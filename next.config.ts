@@ -24,7 +24,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: '/documents/akash_shetty_resume.pdf', destination: '/resume', permanent: true }];
+    return [
+      { source: '/documents/akash_shetty_resume.pdf', destination: '/resume', permanent: true },
+      // Old slug of the FitLens post, still in Google's index.
+      { source: '/blog/why-my-react-native-app-didnt-feel-native', destination: '/blog/fitlens-ui-engineering', permanent: true },
+    ];
   },
 };
 

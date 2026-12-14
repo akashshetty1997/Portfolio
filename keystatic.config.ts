@@ -54,7 +54,7 @@ const markdoc = (dir: string) =>
       demo: block({
         label: 'Interactive simulation',
         schema: {
-          kind: fields.select({ label: 'Demo', options: [{ label: 'Same ring, two threads', value: 'thread' }, { label: 'Fixed duration vs spring', value: 'spring' }, { label: 'Replay or remember: ring remount', value: 'rings' }], defaultValue: 'thread' }),
+          kind: fields.select({ label: 'Demo', options: [{ label: 'Same ring, two threads', value: 'thread' }, { label: 'Fixed duration vs spring', value: 'spring' }, { label: 'Replay or remember: ring remount', value: 'rings' }, { label: 'One thread, many chats', value: 'queue' }], defaultValue: 'thread' }),
         },
       }),
       details: wrapper({

@@ -1,0 +1,91 @@
+---
+title: We Already Had Celery. So Why Was Our Chat Still Slow?
+excerpt: >-
+  What a slow chat message taught me about threads, queues and the difference
+  between separating code and separating work.
+status: published
+publishedAt: 2026-12-14
+category: engineering
+tags:
+  - django
+  - celery
+  - performance
+seo:
+  title: We Already Had Celery. So Why Was Our Chat Still Slow?
+  description: >-
+    What a slow chat message taught me about threads, queues and the difference
+    between separating code and separating work.
+---
+During my Amazon internship I wrote Scala, and one habit stuck with me: give each piece of code one job.
+
+I hadn't thought about it much until [my last post](/blog/fitlens-ui-engineering), where I found FitLens AI's animations waiting on JavaScript work that had nothing to do with them. That made me wonder whether our backend had the same problem: unrelated work blocking something time-sensitive.
+
+It did.
+
+## What happens when you send a chat message
+
+Say a client texts their trainer "Done with leg day!" in FitLens AI. Two things should happen. The message shows up in the trainer's open chat, and the trainer's phone gets a push notification.
+
+The first is a database write and a broadcast, a few milliseconds. The second is a call to Apple's or Google's notification service, which can take seconds.
+
+For months, FitLens AI did both in one step. The trainer saw the message only after Apple or Google had answered.
+
+## We already had Celery
+
+That's the part that stung. FitLens AI has used Celery, a background job queue, since its first version, for AI meal analysis. We'd even given the AI assistant its own queue. Knowing how to use Celery wasn't the problem. Knowing where work belongs was.
+
+I asked Claude Code to trace one chat message through the code and through our commit history. The history was humbling. The push ran inside a database transaction while holding a row lock. One day it moved to Celery, then back to running right after the commit. Every one of those decisions was argued from estimates.
+
+The worse part came from an audit I ran with Claude Code. In our Django Channels version and setup, every chat connection's database work ran on one shared thread, so one slow push delayed every other conversation too.
+
+{% demo kind="queue" /%}
+
+{% details summary="What changed, in pseudocode" %}
+```text
+# Before: on the chat socket's shared thread
+save the message
+send the push to Apple / Google    # waits for the provider
+broadcast the message              # the trainer sees it only now
+
+# After
+save the message
+queue a push job with the message id
+broadcast the message              # right away
+
+# Celery worker, later
+claim the message id once          # best effort, avoids most duplicates
+send the push (FCM call gives up after 10 s)
+```
+{% /details %}
+
+## What the benchmark showed
+
+I didn't want another decision made from estimates. Claude Code built a local benchmark that ran the real code from the commits before and after the fix, with Apple's, Google's and the AI calls replaced by fakes that wait a set time.
+
+{% bars title="Message delivery, seconds (median)" before="Before: push inline" after="After: push on Celery" rows=[{label: "Provider 1 s per device", before: 2.06, after: 0.03}, {label: "Provider 5 s per device", before: 10.06, after: 0.03}, {label: "Other chats, one slow provider (5 s)", before: 5.1, after: 0.03}] note="Measured on my laptop in Docker with simulated provider delays. Not production numbers." /%}
+
+With one recipient's notification provider responding slowly, every other conversation waited a median 5.1 seconds. After the fix, messages arrived in about 30 milliseconds.
+
+But the push didn't get faster. It moved behind our AI jobs. Pushes now share a worker with meal analysis, so when six simulated meal-analysis jobs were queued, with two worker slots, a push waited about 110 seconds to start. Each simulated job took 40 seconds.
+
+We also lost some accidental backpressure. The old design was slow, but that slowness held the sender back. The new one only does that when Redis is down and the push falls back to the socket thread, so normally a slow provider lets the push queue grow without limit.
+
+Claude Code also found writes nothing read: typing indicators and socket logs. Removing them cut a chat session's database transactions by about 40%, with no speed gain I could measure.
+
+{% details summary="How the benchmark worked, and its limits" %}
+Real Daphne, Django Channels, Celery with 2 worker processes, Redis and Postgres, in Docker on my laptop. Only Apple's, Google's and the AI calls were fakes that wait a set time, and the 40-second meal jobs are an assumption. There was no real network or TLS, and the 10-second FCM timeout was never hit. Each setup ran 3 times; runs disturbed by other work on the laptop were flagged and not used for claims.
+{% /details %}
+
+## What's still weak
+
+- Pushes share a two-slot queue with AI and other jobs, and nothing measures that wait in production.
+- If Redis goes down, pushes run on the shared thread again.
+- Every other chat database call still runs on that one thread.
+
+Next I'd give pushes their own queue, so they never wait behind AI jobs, and add metrics for how long they wait.
+
+## What Claude Code did, and what I did
+
+Claude Code read the code and the history, ran both audits, wrote the fix with tests, and built the benchmark. I directed the investigation, challenged its assumptions, reviewed each decision, and insisted on a measurement before accepting any answer.
+
+Celery didn't solve everything. My Scala habit was about separating responsibilities in code. Separating workloads while they run turned out to be a different problem: which thread a message waits on, and what else is waiting in the same queue.

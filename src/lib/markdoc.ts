@@ -17,7 +17,7 @@ const config: Config = {
       attributes: { url: { type: String, required: true }, caption: { type: String, default: '' }, aspect: { type: String, default: '16/9' } },
     },
     // Blocks for any post; each one is also a Keystatic content component (keystatic.config.ts).
-    demo: { render: 'Demo', selfClosing: true, attributes: { kind: { type: String, required: true, matches: ['thread', 'spring', 'rings'] } } },
+    demo: { render: 'Demo', selfClosing: true, attributes: { kind: { type: String, required: true, matches: ['thread', 'spring', 'rings', 'queue'] } } },
     details: { render: 'Details', attributes: { summary: { type: String, required: true }, copy: { type: Boolean, default: false } } },
     flow: { render: 'Flow', selfClosing: true, attributes: { steps: { type: Array, required: true }, caption: { type: String, default: '' } } },
     bars: {

@@ -7,6 +7,7 @@ const demos = {
   thread: dynamic(() => import('./demo-thread'), { ssr: false }),
   spring: dynamic(() => import('./demo-spring'), { ssr: false }),
   rings: dynamic(() => import('./demo-rings'), { ssr: false }),
+  queue: dynamic(() => import('./demo-queue'), { ssr: false }),
 };
 export type DemoKind = keyof typeof demos;
 
@@ -14,6 +15,7 @@ const titles: Record<DemoKind, string> = {
   thread: 'Same ring, two threads',
   spring: 'Fixed duration vs spring',
   rings: 'Replay or remember: ring remount',
+  queue: 'One thread, many chats',
 };
 
 export function Demo({ kind }: { kind: DemoKind }) {

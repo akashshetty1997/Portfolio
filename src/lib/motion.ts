@@ -24,3 +24,24 @@ export function median(values: number[]): number {
 }
 
 export const atRest = (x: number, v: number) => Math.abs(x) < 0.5 && Math.abs(v) < 5;
+
+// The chat demo's model. Four chats send a message 0.2 s apart; chat A's recipient has a slow notification provider.
+// Before: one shared socket thread saves each message and sends its push before broadcasting it.
+// After: the message goes out after the save; the push waits for one of two worker slots, behind queued meal-analysis jobs.
+// Illustrative values, not measurements.
+export const CHAT = { save: 0.03, gap: 0.2, meal: 40, slots: 2 };
+
+export function chatRound(after: boolean, slow: number, meals: number, chats = 4): { delivered: number[]; pushWait: number } {
+  if (after) {
+    const free = Array<number>(CHAT.slots).fill(0);
+    for (let i = 0; i < meals; i++) { free.sort((a, b) => a - b); free[0] += CHAT.meal; }
+    return { delivered: Array<number>(chats).fill(CHAT.save), pushWait: Math.min(...free) };
+  }
+  let busy = 0;
+  const delivered = Array.from({ length: chats }, (_, i) => {
+    const sent = i * CHAT.gap;
+    busy = Math.max(busy, sent) + CHAT.save + (i === 0 ? slow : 0);
+    return Math.round((busy - sent) * 100) / 100;
+  });
+  return { delivered, pushWait: 0 };
+}

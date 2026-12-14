@@ -47,7 +47,7 @@ test('rss: published posts only', async () => {
   const xml = await rssFeed(fixture);
   assert.match(xml, /<title>Published one<\/title>/);
   assert.doesNotMatch(xml, /Draft post/);
-  assert.equal((await rssFeed(real)).match(/<item>/g)?.length, 1);
+  assert.equal((await rssFeed(real)).match(/<item>/g)?.length, 2);
 });
 
 test('llms.txt: lists projects and open source, never drafts', async () => {

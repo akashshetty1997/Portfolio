@@ -9,7 +9,7 @@ export function Contact({ email, socials, line }: { email: string; socials: read
       <a className="mail" href={`mailto:${email}`}>{email}</a>
       <div className="cta">
         {socials.map((s) => s.url && <a key={s.url} className="ul" href={s.url} {...ext}>{s.label}</a>)}
-        <a className="ul" href="/resume" {...ext}>Résumé ↗</a>
+        <a className="ul" href="/resume" {...ext}>Resume ↗</a>
       </div>
       <span className="land l-contact" data-pose="wave" data-face="left" data-bub="left" data-say={line}></span>
     </section>

@@ -33,7 +33,7 @@ export function About({ about, path, line }: Props) {
           <div>{about.details.slice(0, half).map(item)}</div>
           <div>
             {about.details.slice(half).map(item)}
-            <p><a className="ul" href="/resume" {...ext}>Full résumé ↗</a></p>
+            <p><a className="ul" href="/resume" {...ext}>Full resume ↗</a></p>
           </div>
         </div>
       </details>

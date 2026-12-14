@@ -81,7 +81,7 @@ export async function llmsTxt(c: Content): Promise<string> {
     '',
     `> ${site.role} ${site.location}.${site.availability.open && site.availability.label ? ` ${site.availability.label}.` : ''}`,
     '',
-    [`Email: ${site.email}`, ...socials, `Résumé: ${abs('/resume')}`].map((l) => `- ${l}`).join('\n'),
+    [`Email: ${site.email}`, ...socials, `Resume: ${abs('/resume')}`].map((l) => `- ${l}`).join('\n'),
     '',
     '## Projects',
     ...built.map((p) => {

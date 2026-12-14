@@ -26,7 +26,7 @@ export function Hero({ firstName, role, availability, email, socials, featured, 
         <p className="sub">{role}</p>
         {availability.open && availability.label && <p className="status"><i></i>{availability.label}</p>}
         <div className="cta">
-          <a className="btn" href="/resume" {...ext}>Résumé <span aria-hidden="true">↗</span></a>
+          <a className="btn" href="/resume" {...ext}>Resume <span aria-hidden="true">↗</span></a>
           <a className="ul" href={`mailto:${email}`}>Email</a>
           {socials.map((s) => s.url && <a key={s.url} className="ul" href={s.url} {...ext}>{s.label}</a>)}
         </div>

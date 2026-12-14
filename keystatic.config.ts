@@ -155,7 +155,7 @@ export default config({
           label: fields.text({ label: 'Label', ...max(40) }),
         }),
         email: fields.text({ label: 'Email', validation: { isRequired: true } }),
-        resume: fields.file({ label: 'Résumé PDF', ...media('site') }),
+        resume: fields.file({ label: 'Resume PDF', ...media('site') }),
         socials: fields.array(fields.object({ label: fields.text({ label: 'Label' }), url: fields.url({ label: 'URL' }) }), {
           label: 'Social links',
           itemLabel: (p) => p.fields.label.value,

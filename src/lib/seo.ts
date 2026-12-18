@@ -1,5 +1,7 @@
 // Search and AI discoverability, built only from published, visible content (via lib/content).
 import { contentAt, hasPage, type Post, type Project } from './content.ts';
+import { FAMILIES, PATTERNS, sectionOf } from './library.ts';
+import { uxTerms } from './library-vocab.ts';
 
 type Content = ReturnType<typeof contentAt>;
 type Site = Awaited<ReturnType<Content['getSite']>>;
@@ -38,6 +40,10 @@ export async function sitemapEntries(c: Content): Promise<{ url: string; lastMod
     ...projects.filter(hasPage).map((p) => ({ url: abs(`/projects/${p.slug}`) })),
     ...(blog ? [{ url: abs('/blog'), lastModified: posts[0].publishedAt }] : []),
     ...(blog ? posts.map((p) => ({ url: abs(`/blog/${p.slug}`), lastModified: p.publishedAt })) : []),
+    { url: abs('/library') },
+    ...FAMILIES.map((f) => ({ url: abs(`/library/components/${f.slug}`) })),
+    ...PATTERNS.map((p) => ({ url: abs(`/library/${sectionOf(p)}/${p.slug}`) })),
+    ...uxTerms().map((x) => ({ url: abs(`/library/interaction/${x.id}`) })),
   ];
 }
 

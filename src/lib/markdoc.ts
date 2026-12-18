@@ -8,6 +8,16 @@ const { Tag } = Markdoc;
 const config: Config = {
   nodes: {
     fence: { render: 'CodeBlock', attributes: { content: { type: String }, language: { type: String } } },
+    // Body links open in a new tab; in-page jumps (#...) stay in place.
+    link: {
+      render: 'a',
+      attributes: { href: { type: String, required: true }, title: { type: String } },
+      transform(node, cfg) {
+        const attrs = node.transformAttributes(cfg);
+        const ext = String(attrs.href).startsWith('#') ? {} : { target: '_blank', rel: 'noopener' };
+        return new Tag('a', { ...attrs, ...ext }, node.transformChildren(cfg));
+      },
+    },
     image: { render: 'Image', attributes: { src: { type: String }, alt: { type: String }, title: { type: String } } },
   },
   tags: {
@@ -17,7 +27,7 @@ const config: Config = {
       attributes: { url: { type: String, required: true }, caption: { type: String, default: '' }, aspect: { type: String, default: '16/9' } },
     },
     // Blocks for any post; each one is also a Keystatic content component (keystatic.config.ts).
-    demo: { render: 'Demo', selfClosing: true, attributes: { kind: { type: String, required: true, matches: ['thread', 'spring', 'rings', 'queue'] } } },
+    demo: { render: 'Demo', selfClosing: true, attributes: { kind: { type: String, required: true, matches: ['thread', 'spring', 'rings', 'queue', 'tap', 'sheet', 'spring-word', 'library-search', 'library-anatomy', 'library-behavior'] } } },
     details: { render: 'Details', attributes: { summary: { type: String, required: true }, copy: { type: Boolean, default: false } } },
     flow: { render: 'Flow', selfClosing: true, attributes: { steps: { type: Array, required: true }, caption: { type: String, default: '' } } },
     bars: {

@@ -1,0 +1,85 @@
+---
+title: What xQc's Prompting Question Taught Me About UI Vocabulary
+excerpt: >-
+  xQc asked AI engineers how to prompt better. Their answer, learn the words,
+  is why I'm building a visual dictionary for UI.
+status: published
+publishedAt: 2026-12-18
+category: ai
+tags:
+  - ai
+  - prompting
+  - ui
+seo:
+  title: What xQc's Prompting Question Taught Me About UI Vocabulary
+  description: >-
+    xQc asked AI engineers how to prompt better, and the answer was to learn the words. The same gap shows up in UI. Try vague vs precise prompts in live demos.
+  ogImage: /media/posts/better-ai-prompts-start-with-better-vocabulary/share.jpg
+hero:
+  image: /media/posts/better-ai-prompts-start-with-better-vocabulary/swarm-all-that.webp
+  imageAlt: xQc on stream, leaning toward his microphone, next to the words “Swarm all that”.
+  hook: >-
+    You can picture the UI perfectly. The AI still builds the wrong thing,
+    because you don't know what it's called.
+  chips:
+    - text: Easier to tap → hit area
+      href: '#demo-tap'
+    - text: Popup from the bottom → bottom sheet
+      href: '#demo-sheet'
+    - text: More natural → spring
+      href: '#demo-spring-word'
+  cta:
+    label: Try the examples
+    href: '#try-it-the-vague-prompt-vs-the-named-one'
+---
+If you've caught any of xQc's AI game streams this month, you've seen the method. He talks to his coding agents in one long breath, adds three more ideas halfway through, and ends with "swarm all that." Swarm is his word for "open a bunch of sub-agents and split the work." It's chaotic and very funny, and sometimes it even works.
+
+At one point he asked the engineers who had joined the call a fair question: how does he get better at prompting? ([Here's the moment](https://www.youtube.com/watch?v=C3nuKQN_JUE&t=3180s).)
+
+Lauren Tan's answer is the part I keep coming back to. Learn the words. Game developers have names for the things he was describing in whole paragraphs. Her example was global illumination: say that, and you get far more control over the lighting than "make it look more real" ever gives you. xQc's reply was very xQc. He floated building a translator that turns his rambling into the proper terms.
+
+## The same gap shows up in app UI
+
+Her advice was about games, but I hit the same wall building app screens with AI.
+
+Say you want a panel that slides up from the bottom of a phone screen. You can picture it exactly. If you don't know it's called a bottom sheet, you ask for "a popup from the bottom," and you usually get a box that slides in and sits in the middle. Then you spend a few more prompts describing something that already has a name, when the model would have built it right the first time if you'd used it.
+
+## Try it: the vague prompt vs the named one
+
+Each pair below is the same request typed two ways. The left side is roughly what the vague prompt gets you. The right side is what the right word gets you. Both are live, so poke at them.
+
+{% demo kind="sheet" /%}
+
+Drag the right one down, or tap the dim area above it. That's what a bottom sheet does, and the word carries all of it. The box on the left can't, because nobody asked for it.
+
+{% demo kind="tap" /%}
+
+"Easier to tap" could mean bigger, bolder or spaced out. "Hit area" means one thing: the touchable region grows while the button looks the same.
+
+{% demo kind="spring-word" /%}
+
+"More natural" is a feeling. "Spring" is a specific kind of motion the AI already knows how to build.
+
+A vague prompt leaves the AI guessing, and it guesses the average.
+
+## So I built the translator for UI
+
+xQc's translator idea is pretty much why I started the [UI Library](/library). It's a visual dictionary: you find the name of the thing you're picturing, see it working, and copy a prompt that says it properly.
+
+You don't need the word first. Describe it the way you'd describe it to a friend:
+
+{% demo kind="library-search" /%}
+
+Once you have the name, the parts have names too. Tap any part of this button to see what it's called, then copy a prompt for just that part:
+
+{% demo kind="library-anatomy" /%}
+
+Some words describe behavior instead of looks. Pick one, then scroll inside the little page:
+
+{% demo kind="library-behavior" /%}
+
+## Why I think this matters more now
+
+AI made writing code a lot cheaper. It didn't make knowing what you want, or how to say it, any cheaper.
+
+The library is small, and I add to it as I learn new words myself. Explore it at [iamakashshetty.com/library](https://www.iamakashshetty.com/library), and tell me which UI idea you've struggled to explain to an AI. That's probably the next word I should add.

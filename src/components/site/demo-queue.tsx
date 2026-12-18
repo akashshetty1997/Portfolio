@@ -44,7 +44,7 @@ export default function QueueDemo() {
           <button type="button" aria-pressed={!after} onClick={() => setAfter(false)}>Before: push on the socket thread</button>
           <button type="button" aria-pressed={after} onClick={() => setAfter(true)}>After: push on Celery</button>
         </div>
-        <label className="demo-range">Chat A's notification provider: {slow} s
+        <label className="demo-range">Chat A’s notification provider: {slow} s
           <input type="range" min={0} max={5} step={0.5} value={slow} onChange={(e) => setSlow(+e.target.value)} />
         </label>
         <div className="qd-seg sm" role="group" aria-label="Meal-analysis jobs queued">

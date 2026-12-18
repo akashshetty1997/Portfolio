@@ -204,3 +204,32 @@
 .qd-slots i.push{background:var(--rust);color:#fff}
 @media (prefers-reduced-motion:reduce){.qd-chats li{transition:none}}
 @media (max-width:640px){.qd{grid-template-columns:1fr}.qd-seg button{font-size:13.5px}.qd-seg.sm>span{flex-basis:100%}.demo .qd-chats{grid-template-columns:1fr 1fr}}
+
+/* ---- vague prompt vs named prompt (live UI Library demos) ---- */
+.pp-q{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 6px}
+.pp-q p{margin:0;font-size:16.5px;line-height:1.45;color:#3F3B35;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}
+.pp-q p.named{color:var(--ink);border:1.5px solid var(--ink);background:var(--paper)}
+.pp-q span{display:block;margin-bottom:4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.pp-q a{font-weight:650}
+.pp .vb-cmp{margin-top:14px}
+.pp-tall .vb-cmp-d{height:260px}
+.pp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:16px;font-size:15px}
+.pp-pop{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(80%,220px);padding:16px;border-radius:12px;background:var(--d-card);color:var(--d-fg);box-shadow:0 12px 30px -10px var(--d-shadow);text-align:center;animation:pp-up .25s ease-out}
+.pp-pop p{margin:0 0 10px;font-weight:650}
+.pp-pop button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--d-line);background:var(--d-bg);color:var(--d-fg);font:600 14px/1 var(--dsp);cursor:pointer}
+.pp-pop button:focus-visible{outline:2.5px solid var(--d-acc);outline-offset:2px}
+@keyframes pp-up{from{translate:-50% 40%;opacity:0}}
+.pp-search .lib-search{margin-top:0}
+.pp-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0;font-size:14px}
+.pp-try span{color:var(--mut);margin-right:2px}
+.pp-try button{font:500 14px/1 var(--dsp);min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.pp-try button[aria-pressed=true]{border-color:var(--ink);background:var(--paper)}
+.pp-try button:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+.pp-search .lib-hits{margin-top:16px}
+.pp-none{padding:16px 4px;color:var(--mut);font-size:15px}
+.demo .vb{margin:0}
+@media (max-width:640px){.pp-q{grid-template-columns:1fr}}
+.demo .vb-stage{aspect-ratio:auto;min-height:300px}
+@media (max-width:560px){.demo .ms-wrap{zoom:.62}}
+.hero-pic{margin:0;padding:0;overflow:hidden}
+.hero-pic img{display:block;width:100%;height:auto}

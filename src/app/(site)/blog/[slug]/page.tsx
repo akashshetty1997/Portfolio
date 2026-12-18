@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArticleBody } from '@/components/site/article-body';
 import { Shell } from '@/components/site/shell';
 import { PostMeta } from '@/components/site/writing';
+import { ReadTracker } from '@/components/site/read-tracker';
 import { getMascot, getPost, getPosts, getSite, imageSize } from '@/lib/content';
 import { JsonLd } from '@/components/site/json-ld';
 import { jsonLd, postImage } from '@/lib/seo';
@@ -51,10 +52,10 @@ export default async function Article({ params }: Props) {
           <div className="ph-end">
             {hero.chips.length > 0 && (
               <ul className="chips" aria-label="What changed">
-                {hero.chips.map((c) => <li key={c.href + c.text}><a href={c.href}>{c.text}</a></li>)}
+                {hero.chips.map((c) => <li key={c.href + c.text}><a href={c.href} data-ph="blog_chip_clicked" data-ph-slug={post.slug}>{c.text}</a></li>)}
               </ul>
             )}
-            {hero.cta.label && hero.cta.href && <a className="demo-btn hero-cta" href={hero.cta.href}>{hero.cta.label} <span aria-hidden="true">↓</span></a>}
+            {hero.cta.label && hero.cta.href && <a className="demo-btn hero-cta" href={hero.cta.href} data-ph="blog_cta_clicked" data-ph-slug={post.slug}>{hero.cta.label} <span aria-hidden="true">↓</span></a>}
           </div>
           {pic && (
             <figure className="hero-shots hero-pic">
@@ -82,6 +83,7 @@ export default async function Article({ params }: Props) {
           <Image className="cover" src={post.cover} alt={post.coverAlt} width={cover.width} height={cover.height} sizes="(max-width: 860px) 100vw, 900px" priority />
         )}
         <ArticleBody body={post.body} />
+        <ReadTracker slug={post.slug} />
         {post.tags.length > 0 && <p className="tags">{post.tags.map((t) => <span key={t}>#{t}</span>)}</p>}
       </article>
       <div className="after">

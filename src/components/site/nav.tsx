@@ -16,6 +16,7 @@ export function Nav({ name, jobs = false, work, about, blog, home = true }: { na
           {work && <li className="hm"><a href={`${at}#projects`}>Projects</a></li>}
           {about && <li className="hm"><a href={`${at}#about`}>About</a></li>}
           {blog && <li><a href="/blog">Blog</a></li>}
+          <li><a href="/library">Library</a></li>
           <li><a href="/resume" {...ext}>Resume ↗</a></li>
           <li className="sndw">
             <button className="snd" type="button" aria-label="Sound" aria-pressed="true"><i></i><span>Sound on</span></button>

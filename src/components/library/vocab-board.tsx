@@ -5,7 +5,7 @@ import { BOARD_LABEL, findFamily, findTerm, termHref, type BoardId, type Family 
 import { Compare } from './compare';
 import { Specimen } from './specimens';
 
-const set = (k: string, v: string) => { const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(null, '', u); };
+const set = (k: string, v: string) => { if (!location.pathname.startsWith('/library')) return; const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(null, '', u); };
 
 // A live component with its named parts (or states, or behaviours). Exactly one term is in focus at a time:
 // pick it from the list (click, tap, arrow keys, or a short hover) or press that part of the component.

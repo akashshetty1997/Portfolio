@@ -54,7 +54,7 @@ const markdoc = (dir: string) =>
       demo: block({
         label: 'Interactive simulation',
         schema: {
-          kind: fields.select({ label: 'Demo', options: [{ label: 'Same ring, two threads', value: 'thread' }, { label: 'Fixed duration vs spring', value: 'spring' }, { label: 'Replay or remember: ring remount', value: 'rings' }, { label: 'One thread, many chats', value: 'queue' }], defaultValue: 'thread' }),
+          kind: fields.select({ label: 'Demo', options: [{ label: 'Same ring, two threads', value: 'thread' }, { label: 'Fixed duration vs spring', value: 'spring' }, { label: 'Replay or remember: ring remount', value: 'rings' }, { label: 'One thread, many chats', value: 'queue' }, { label: 'Library: hit area pair', value: 'tap' }, { label: 'Library: bottom sheet pair', value: 'sheet' }, { label: 'Library: spring pair', value: 'spring-word' }, { label: 'Library: search', value: 'library-search' }, { label: 'Library: button anatomy', value: 'library-anatomy' }, { label: 'Library: header behaviour', value: 'library-behavior' }], defaultValue: 'thread' }),
         },
       }),
       details: wrapper({
@@ -335,6 +335,8 @@ export default config({
           {
             hook: fields.text({ label: 'Hook (one line under the subtitle)', ...max(140) }),
             tag: fields.text({ label: 'Label above the screens', defaultValue: 'Real screens' }),
+            image: fields.image({ label: 'Single picture (instead of before/after screens)', ...media('posts') }),
+            imageAlt: fields.text({ label: 'Single picture alt text' }),
             before: fields.image({ label: 'Before screen', ...media('posts') }),
             beforeLabel: fields.text({ label: 'Before caption' }),
             after: fields.image({ label: 'After screen', ...media('posts') }),
@@ -345,7 +347,7 @@ export default config({
             }),
             cta: fields.object({ label: fields.text({ label: 'Button text' }), href: fields.text({ label: 'Button link' }) }, { label: 'Button' }),
           },
-          { label: 'Hero (optional: shows before/after screens beside the title)' },
+          { label: 'Hero (optional: shows one picture, or before/after screens, beside the title)' },
         ),
         body: markdoc('posts'),
       },

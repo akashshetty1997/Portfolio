@@ -47,7 +47,7 @@ export type Post = {
   coverAlt: string;
   seo: { title: string; description: string; ogImage: string | null };
   hero: {
-    hook: string; tag: string; before: string | null; beforeLabel: string; after: string | null; afterLabel: string;
+    hook: string; tag: string; image?: string | null; imageAlt?: string; before: string | null; beforeLabel: string; after: string | null; afterLabel: string;
     chips: { text: string; href: string }[]; cta: { label: string; href: string };
   };
   readingTime: number;

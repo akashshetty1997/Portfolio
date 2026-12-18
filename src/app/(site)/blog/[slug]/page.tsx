@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.seo.title || post.title,
     description: post.seo.description || post.excerpt,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { type: 'article', publishedTime: post.publishedAt, tags: post.tags, images: [image] },
+    openGraph: { type: 'article', url: `/blog/${post.slug}`, publishedTime: post.publishedAt, tags: post.tags, images: [image] },
   };
 }
 
@@ -36,11 +36,12 @@ export default async function Article({ params }: Props) {
   const cover = post.cover && imageSize(post.cover);
   const { hero } = post;
   const shots = hero.before && hero.after ? [[hero.before, hero.beforeLabel], [hero.after, hero.afterLabel]] : [];
+  const pic = hero.image ? imageSize(hero.image) : null;
   return (
     <Shell ember>
       <JsonLd data={jsonLd.blogPosting(post, site)} />
       <article className="article" aria-labelledby="post-h">
-        <header className={shots.length ? 'post-hero' : undefined}>
+        <header className={shots.length || pic ? 'post-hero' : undefined}>
           <div className="ph-top">
             <PostMeta p={post} />
             <h1 id="post-h" className="d">{post.title}</h1>
@@ -55,6 +56,11 @@ export default async function Article({ params }: Props) {
             )}
             {hero.cta.label && hero.cta.href && <a className="demo-btn hero-cta" href={hero.cta.href}>{hero.cta.label} <span aria-hidden="true">↓</span></a>}
           </div>
+          {pic && (
+            <figure className="hero-shots hero-pic">
+              <Image src={hero.image!} alt={hero.imageAlt ?? ''} width={pic.width} height={pic.height} sizes="(max-width: 860px) 100vw, 520px" priority />
+            </figure>
+          )}
           {shots.length > 0 && (
             <div className="hero-shots">
               {hero.tag && <span className="demo-tag real">{hero.tag}</span>}
